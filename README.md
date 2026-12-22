@@ -170,7 +170,7 @@ Versions are those resolved in a fresh local install; `requirements.txt` does no
 
 | Tool | Parameters (default) | Returns |
 |---|---|---|
-| `search_restaurants` | `cuisine` (none), `min_rating` (0), `max_price_band` (4), `max_eta` (none) | `restaurants`: open ones in your city with a suitable dish |
+| `search_restaurants` | `cuisine`, `min_rating` (0 to 5), `max_price_band` (1 to 4), `max_eta` (minutes), `city` (default: profile city), `max_price` (₹ incl. fees), `query` (dish name) | `restaurants`: open ones with a suitable dish |
 | `get_menu` | `restaurant_id` | `restaurant`, `dishes` safe for your profile |
 | `add_to_cart` | `dish_id`, `quantity` (1; 0 removes) | Cart |
 | `view_cart` | none | `items`, `subtotal`, `delivery_fee`, `tax`, `total`, `estimated_eta_minutes` |
@@ -179,7 +179,7 @@ Versions are those resolved in a fresh local install; `requirements.txt` does no
 | `track_order` | `order_id` | `order_id`, `status`, `order` |
 | `cancel_order` | `order_id` | Same, with `CANCELLED` |
 
-Outputs are declared as generic objects. Failures are returned as MCP tool errors. Orders above ₹2,000 also need [`/api/approve`](#rest-api).
+Inputs have length and range limits and every output has a typed schema (`SearchOut`, `MenuOut`, `CartOut`, `PreviewOut`, `OrderOut` in `app.py`; extra fields are allowed). Failures are returned as MCP tool errors. Orders above ₹2,000 also need [`/api/approve`](#rest-api).
 
 ### Client setup
 
@@ -419,6 +419,7 @@ Export these in the shell or host settings. **`.env` files are not loaded automa
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `8000` | Listening port |
+| `LOG_LEVEL` | `INFO` | JSON event logs on stderr: `order_placed`, `order_rejected`, `auth_failed`, `approve_failed`, `rate_limited` (no tokens or passwords) |
 | `DB_PATH` | `twiggy.db` beside `app.py` | SQLite file |
 | `GROQ_API_KEY` | unset | Groq key; preferred provider | 
 | `GROQ_MODEL` | `llama-3.3-70b-versatile` | Groq model |
@@ -491,6 +492,7 @@ Results on a fresh extraction, 22 December 2026, without an LLM key:
 | `weather.py` (success, cache, timeout, invalid key, stale cache, too-old cache, bad location, no key; local stub) | 11/11 |
 | `integrations.py` (Groq and Twilio stubs, weather, images) | 23/23 after the cache test update |
 | `voice.py` (mock speech engine in a real browser) | 16/16 |
+| `scenarios.py` (15 competition-style scenarios through the official MCP client: happy path, allergen, Jain, veg, eggetarian, budget, closed restaurant, closes after preview, ₹2,000, expired and reused ID, profile change, cross-city, 8 injected records, invalid arguments, auth/isolation/typed schemas) | 16/16 |
 | `run.py` MCP security checks | 13/13 |
 | `run.py` sample intents | 32/40 |
 | `ui.py` | passed |

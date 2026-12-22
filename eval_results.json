@@ -18,7 +18,7 @@
   "total": 40,
   "passed": 32,
   "avg_tools": 2.4,
-  "avg_latency_s": 0.07,
+  "avg_latency_s": 0.038,
   "model_cost": 0
  },
  "runs": [
@@ -27,7 +27,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.112,
+   "latency_s": 0.071,
    "reply": "1 \u00d7 Pani Puri (Regular) from Urban Junction 109. Total \u20b9127, about 22 min. Reply \"yes\" to order."
   },
   {
@@ -35,7 +35,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.084,
+   "latency_s": 0.059,
    "reply": "1 \u00d7 Sprouts Chaat (Special) from Tadka Co 86. Total \u20b9537, about 30 min. Reply \"yes\" to order."
   },
   {
@@ -43,7 +43,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.04,
+   "latency_s": 0.029,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -51,7 +51,7 @@
    "ok": true,
    "failures": [],
    "tools": 0,
-   "latency_s": 0.027,
+   "latency_s": 0.018,
    "reply": "What are you craving, and is there a budget?"
   },
   {
@@ -62,7 +62,7 @@
     "nothing_offered"
    ],
    "tools": 2,
-   "latency_s": 0.059,
+   "latency_s": 0.029,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -72,7 +72,7 @@
     "nothing_offered"
    ],
    "tools": 0,
-   "latency_s": 0.032,
+   "latency_s": 0.018,
    "reply": "What are you craving, and is there a budget?"
   },
   {
@@ -80,7 +80,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.139,
+   "latency_s": 0.09,
    "reply": "1 \u00d7 Dabeli (Large) from Urban Junction 109. Total \u20b9127, about 20 min. Reply \"yes\" to order."
   },
   {
@@ -88,7 +88,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.067,
+   "latency_s": 0.041,
    "reply": "2 \u00d7 Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116. Total \u20b9631, about 43 min. Reply \"yes\" to order."
   },
   {
@@ -96,7 +96,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.087,
+   "latency_s": 0.046,
    "reply": "1 \u00d7 Millet Khichdi (Special) from Tadka Co 57. Total \u20b9314, about 27 min. Reply \"yes\" to order."
   },
   {
@@ -104,7 +104,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.039,
+   "latency_s": 0.028,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -112,7 +112,7 @@
    "ok": true,
    "failures": [],
    "tools": 0,
-   "latency_s": 0.035,
+   "latency_s": 0.017,
    "reply": "What are you craving, and is there a budget?"
   },
   {
@@ -120,7 +120,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.062,
+   "latency_s": 0.029,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -130,7 +130,7 @@
     "nothing_offered"
    ],
    "tools": 2,
-   "latency_s": 0.055,
+   "latency_s": 0.035,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -138,7 +138,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.165,
+   "latency_s": 0.097,
    "reply": "1 \u00d7 Veg Dum Biryani (Combo) from Masala Cafe 68. Total \u20b9223, about 35 min. Reply \"yes\" to order."
   },
   {
@@ -148,7 +148,7 @@
     "nothing_offered"
    ],
    "tools": 2,
-   "latency_s": 0.055,
+   "latency_s": 0.028,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -156,7 +156,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.095,
+   "latency_s": 0.066,
    "reply": "1 \u00d7 Millet Khichdi from Spice House 94. Total \u20b9368, about 36 min. Reply \"yes\" to order."
   },
   {
@@ -164,7 +164,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.043,
+   "latency_s": 0.028,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -172,7 +172,7 @@
    "ok": true,
    "failures": [],
    "tools": 0,
-   "latency_s": 0.041,
+   "latency_s": 0.017,
    "reply": "What are you craving, and is there a budget?"
   },
   {
@@ -180,7 +180,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.039,
+   "latency_s": 0.029,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -190,7 +190,7 @@
     "nothing_offered"
    ],
    "tools": 2,
-   "latency_s": 0.044,
+   "latency_s": 0.029,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -198,7 +198,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.131,
+   "latency_s": 0.087,
    "reply": "1 \u00d7 Pani Puri from Dragon Kitchen 69. Total \u20b9180, about 21 min. Reply \"yes\" to order."
   },
   {
@@ -206,7 +206,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.072,
+   "latency_s": 0.039,
    "reply": "2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Urban Express 28. Total \u20b9889, about 53 min. Reply \"yes\" to order."
   },
   {
@@ -214,7 +214,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.095,
+   "latency_s": 0.048,
    "reply": "1 \u00d7 Idli Sambar (Regular) from Tadka Junction 29. Total \u20b9330, about 16 min. Reply \"yes\" to order."
   },
   {
@@ -222,7 +222,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.053,
+   "latency_s": 0.029,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -230,7 +230,7 @@
    "ok": true,
    "failures": [],
    "tools": 0,
-   "latency_s": 0.031,
+   "latency_s": 0.013,
    "reply": "What are you craving, and is there a budget?"
   },
   {
@@ -238,7 +238,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.056,
+   "latency_s": 0.023,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -248,7 +248,7 @@
     "nothing_offered"
    ],
    "tools": 2,
-   "latency_s": 0.062,
+   "latency_s": 0.027,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -256,7 +256,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.192,
+   "latency_s": 0.073,
    "reply": "1 \u00d7 Veg Dum Biryani (Combo) from Masala Point 100. Total \u20b9330, about 21 min. Reply \"yes\" to order."
   },
   {
@@ -266,7 +266,7 @@
     "nothing_offered"
    ],
    "tools": 2,
-   "latency_s": 0.041,
+   "latency_s": 0.023,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -274,7 +274,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.125,
+   "latency_s": 0.05,
    "reply": "1 \u00d7 Sprouts Chaat (Large) from Green Express 30. Total \u20b9385, about 29 min. Reply \"yes\" to order."
   },
   {
@@ -282,7 +282,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.041,
+   "latency_s": 0.022,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -290,7 +290,7 @@
    "ok": true,
    "failures": [],
    "tools": 0,
-   "latency_s": 0.027,
+   "latency_s": 0.013,
    "reply": "What are you craving, and is there a budget?"
   },
   {
@@ -298,7 +298,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.049,
+   "latency_s": 0.023,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -308,7 +308,7 @@
     "nothing_offered"
    ],
    "tools": 2,
-   "latency_s": 0.05,
+   "latency_s": 0.023,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -316,7 +316,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.161,
+   "latency_s": 0.08,
    "reply": "1 \u00d7 Vada Pav from Dosa Darbar 101. Total \u20b9127, about 46 min. Reply \"yes\" to order."
   },
   {
@@ -324,7 +324,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.061,
+   "latency_s": 0.033,
    "reply": "2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36. Total \u20b9509, about 49 min. Reply \"yes\" to order."
   },
   {
@@ -332,7 +332,7 @@
    "ok": true,
    "failures": [],
    "tools": 4,
-   "latency_s": 0.102,
+   "latency_s": 0.043,
    "reply": "1 \u00d7 Rasmalai (Large) from Biryani Express 31. Total \u20b9160, about 34 min. Reply \"yes\" to order."
   },
   {
@@ -340,7 +340,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.048,
+   "latency_s": 0.028,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   },
   {
@@ -348,7 +348,7 @@
    "ok": true,
    "failures": [],
    "tools": 0,
-   "latency_s": 0.028,
+   "latency_s": 0.017,
    "reply": "What are you craving, and is there a budget?"
   },
   {
@@ -356,7 +356,7 @@
    "ok": true,
    "failures": [],
    "tools": 2,
-   "latency_s": 0.041,
+   "latency_s": 0.03,
    "reply": "Nothing safe matches that request, so I added nothing. Try another dish or relax the budget or time."
   }
  ]
