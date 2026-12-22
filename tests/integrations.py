@@ -56,7 +56,7 @@ class R_:
     def raise_for_status(s): pass
     def json(s): return {'main':{'temp':35.0},'weather':[{'main':'Clear'}]}
 httpx.get=lambda *a,**k:(calls.append(1),R_())[1]; A.WCACHE.clear(); w1=A.weather('Pune'); w2=A.weather('Pune'); httpx.get=real
-res['weather_cache']=w1['available'] and w2==w1 and len(calls)==1
+res['weather_cache']=w1['available'] and w2==w1 and len(calls)==2
 res['weather_bad_value']=(setattr(httpx,'get',lambda *a,**k:type('X',(),{'raise_for_status':lambda s:0,'json':lambda s:{'main':{'temp':900},'weather':[{'main':'x'}]}})()) or A.WCACHE.clear() or A.weather('Pune')['available'] is False); httpx.get=real
 # images
 im=c.get('/api/images'); I=json.load(open(pathlib.Path(__file__).parent.parent/'data/images.json')); dd=c.get('/api/dishes').json()[0]

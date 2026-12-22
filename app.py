@@ -217,7 +217,7 @@ def restrictions(t):
 PROPOSE={}; HOLD=set()
 STRONG=r"allerg|intoleran|can'?t (?:eat|have)|cannot (?:eat|have)|sick|react"
 def detect(t):
-    t=re.sub(r"[\w ]{0,20}\ballerg\w*\s+(?:nahi|nhi|nahin)\s*(?:hai)?|\b(?:not|n't) allergic to [\w ]+|\bno allerg\w*|\bnot (?:a )?(?:vegetarian|veg|jain)\b|\bnon[- ]?veg\w*",' ',t)
+    t=re.sub(r"[\w ]{0,20}\ballerg\w*\s+(?:kuch |koi )?(?:nahi|nhi|nahin)\s*(?:hai)?|\b(?:not|n't) allergic to [\w ]+|\bno allerg\w*|\bnot (?:a )?(?:vegetarian|veg|jain)\b|\bnon[- ]?veg\w*",' ',t)
     al,unknown=restrictions(re.sub(r'\bskip(?: the)?\b','no',t))
     if re.search(STRONG,t):
         al|=allergens_in(t); unknown=unknown or not al
@@ -239,7 +239,7 @@ def gate(uid,p,text):
     if al or diet:
         PENDING.pop(uid,None); PROPOSE[uid]=(al,diet,text)
         return dict(reply=f"Save to your profile: {', '.join([*sorted(al),*([diet] if diet else [])])}? Reply yes or no. I have not added anything yet.",tools=[],needs_confirmation=True)
-    b=re.search(r'(?:under|below|within|upto|up to|budget|max)\D{0,8}?(\d{2,6})\b(?!\s*min)',t) or re.search(r'(\d{2,6})\s*(?:rupay\w*|rs|₹)?\s*(?:ke andar|se (?:kam|kum)|se (?:zyada|jyada|jada) nahi|tak\b(?!\s*\w*min))',t)
+    b=re.search(r'(?:under|below|within|upto|up to|budget|max)\D{0,8}?(\d{2,6})\b(?!\s*min)',t) or re.search(r'(\d{2,6})\s*(?:rupay\w*|rs|₹)?\s*(?:ke andar|se (?:kam|kum)|se (?:zyada|jyada|jada) nahi|tak\b(?!\s*\w*min)|(?:mein|me)\b(?!\s*\w*min))',t)
     if b: p['chat_budget']=int(b[1])
     q('update user set j=? where id=?',json.dumps(p),uid)
 DEV={'पनीर':'paneer','बिरयानी':'biryani','बिरियानी':'biryani','चिकन':'chicken','डोसा':'dosa','चाहिए':'chahiye','मुझे':'mujhe','एक':'ek','दो':'do','तीन':'teen','चार':'char','पांच':'paanch','और':'aur','हटा':'hata','मटन':'mutton','अंडा':'egg','मसाला':'masala','दाल':'dal','रोटी':'roti','मिठाई':'dessert','तीखा':'teekha','नहीं':'nahi','खाना':'khana','ऑर्डर':'order','कहाँ':'kahan','कहां':'kahan','रद्द':'radd','जैन':'jain','शाकाहारी':'vegetarian','मूंगफली':'peanut','एलर्जी':'allergy','हैं':'hai','है':'hai','से':'se','में':'mein','के':'ke','अंदर':'andar','करो':'karo','कर':'kar','हाँ':'haan','हां':'haan','जी':'ji'}
@@ -271,7 +271,7 @@ def genie(uid,p,text,voice=False):
     last=lambda: (q('select id from ord where uid=? order by at desc limit 1',uid) or [[None]])[0][0]
     if re.fullmatch(r'\s*(yes|haan|han|ha|ji|confirm)(,? place (it|the order))?[.!]?\s*|\s*(confirm order|order confirm (kar do|karo)|haan,? order kar do|place the order)[.!]?\s*',t):
         if uid not in PENDING: return say(L('Nothing is waiting for confirmation. What would you like to order?','Abhi confirm karne ke liye kuch nahi hai. Aap kya order karna chahte hain?'))
-        if voice and not re.fullmatch(r'\s*(confirm order|order confirm (kar do|karo)|haan,? order kar do|yes,? place the order|place the order)[.!]?\s*',t): return say(L('I heard a yes by voice. To be safe, say "confirm order" or tap the Yes button.','Voice se haan suna. Surakshit rehne ke liye "confirm order" bolein ya Yes button dabayein.'))
+        if voice: return say(L('A voice command cannot confirm an order. Please tap the Yes button on the preview.','Voice se order confirm nahi ho sakta. Preview par Yes button dabayein.'))
         trace.append('place_order')
         try: o=place(uid,p,PENDING.pop(uid))
         except ValueError as x: return say(str(x))
@@ -299,8 +299,12 @@ def genie(uid,p,text,voice=False):
     cue=bool(re.search(r"\b(no|without|nahi|mat|bina|avoid|skip|free|allerg\w*)\b|can'?t|cannot",t))
     sw=re.search(r'(?:hata (?:ke|kar)|ki jagah|replace .*? with|instead,?)\s+(.*)',t) or re.search(r'(.*?)\s+(?:ke badle|instead of)\b',t)
     part=sw[1] if sw else t
+    ng=None if sw else re.search(r'^(.*?)\b(?:nahi|nahin|mat|not)\b(?:\s+chahiye|\s+chahie)?\s*[,;.]\s*(.+)$',t)
+    if ng and food_terms(ng[1],cue): part=ng[2]
     terms=food_terms(part,cue); dess=bool(re.search(r'dessert|meetha|mitha|sweet|mithai',part)); cuisine=next((v for k,v in CUIS.items() if re.search(k,part)),None)
     c=cart(uid,p)
+    if cap(p) and c['items'] and c['total']>cap(p):
+        q('delete from cart where uid=?',uid); q('update conf set used=1 where uid=?',uid); return say(L(f"Your cart (₹{c['total']}) is above your budget of ₹{cap(p)}, so I emptied it. What would you like within the budget?",f"Aapka cart (₹{c['total']}) budget ₹{cap(p)} se upar tha, isliye khali kar diya. Budget mein kya chahiye?"))
     if not sw and re.search(r'\b(remove|clear|hata\w*|nikal\w*|delete)\b',t) and not terms:
         if not c['items']: return say(L('Your cart is already empty.','Aapka cart pehle se khali hai.'))
         pick=[i for i in c['items'] if re.search(re.escape(i['name'].split()[0].lower()),t)] or ([c['items'][0]] if re.search(r'pehle|first',t) else [c['items'][-1]] if re.search(r'last|aakhri|pichla',t) else c['items'] if len(c['items'])==1 else [])
@@ -315,7 +319,7 @@ def genie(uid,p,text,voice=False):
         except ValueError as x: return say(f"{x}. "+L('I left your cart unchanged.','Cart waisa hi hai.'))
         n=None
     else:
-        m=re.search(r'make it (\w+)|\b(\w+)\s+(?:hi\s+)?(?:kar do|kardo|karo|chahiye)\b',t)
+        m=re.search(r'make it (\w+)|\b(\w+)\s+(?:hi\s+)?(?:kar do|kardo|karo|chahiye)\b',t) if 'budget' not in t else None
         k=(NUM.get(m[1] or m[2]) or (int(m[1] or m[2]) if (m[1] or m[2]).isdigit() else None)) if m else None
         if m and k and not terms and not dess and not cuisine and c['items']:
             if len(c['items'])!=1: return say(L('Which dish should I change the quantity of?','Kis dish ki quantity badalni hai?'))
@@ -329,11 +333,11 @@ def genie(uid,p,text,voice=False):
                         pv=toks[toks.index(b)-1] if toks.index(b) else ''
                         if (b.isdigit() or b in NUM) and pv not in('kar','de','hata','ek') and not re.search(rf'{b}\s*(min|rupay|rs)',t): n=int(b) if b.isdigit() else NUM[b]
                     break
-            if n==1 and (mm:=re.search(r'(?:order|for)\s+(\d+|one|two|three|four)\b',t)): n=NUM.get(mm[1]) or int(mm[1])
+            if n==1 and (mm:=re.search(r'(?:order|for|make it)\s+(\d+|one|two|three|four)\b',t)): n=NUM.get(mm[1]) or int(mm[1])
             e=re.search(r'(\d+)\s*(?:min|minute|minutes|mins)\b',t)
             if not(terms or dess or cuisine or p.get('chat_budget') or re.search('spicy|teekha|tikha|lunch|dinner|jain|light|halka|nashta|breakfast',t)): return say(L('What are you craving, and is there a budget?','Aap kya khana chahte hain? Koi budget bhi batayein?'))
             named=next((json.loads(j) for (j,) in q('select j from rest order by length(id) desc') if re.search(re.escape(json.loads(j)['name'].lower())+r'(?!\d)',t) and json.loads(j)['city']==p['city']),None)
-            mild=bool(re.search(r'halka|mild|light|kam (teekha|tikha|spicy)|less spicy|not spicy',t))
+            mild=bool(re.search(r'bina (mirchi|teekha|tikha|spice)|without (chill?i|spice)|halka|mild|light|kam (teekha|tikha|spicy)|less spicy|not spicy',t))
             query=DESSERT if dess else ''.join(f'(?=.*{w})' for w in terms)
             trace+=['search_restaurants','get_menu']
             found=search(uid,p,query,cuisine,max_eta=int(e[1]) if e else None,min_spice=3 if re.search(r'spicy|teekha|tikha|mirchi',t) and not mild else 1,max_spice=2 if mild else 5,restaurant_id=named and named['id'],limit=50)
@@ -384,7 +388,7 @@ def login(b):
 def logout(u,p,b): q('update user set token=null where id=?',u); return {'ok':True}
 async def chat_core(u,p,text,token,emit=None,voice=False):
     limit(('chat',u),60); text=norm_text(text[:500])
-    if not(os.getenv('GROQ_API_KEY') or os.getenv('LLM_API_KEY')) or u not in PROPOSE and re.fullmatch(r'\s*(yes|haan|confirm)[.! ]*',text.lower()): return dict(genie(u,p,text,voice),mode='rules')
+    if not(os.getenv('GROQ_API_KEY')) or u not in PROPOSE and re.fullmatch(r'\s*(yes|haan|confirm)[.! ]*',text.lower()): return dict(genie(u,p,text,voice),mode='rules')
     g=gate(u,p,text)
     if g:
         if 'saved' not in g: return g
@@ -482,16 +486,25 @@ def weather(city,lat=None,lon=None):
     k=os.getenv('WEATHER_API_KEY')
     if not k: return {'available':False,'reason':'WEATHER_API_KEY is not set'}
     if os.getenv('WEATHER_PROVIDER','openweather')!='openweather': return {'available':False,'reason':'unsupported WEATHER_PROVIDER'}
-    key=(city,lat if lat is None else round(lat,2),lon if lon is None else round(lon,2)); hit=WCACHE.get(key)
-    if hit and hit[0]>time.time(): return hit[1]
+    key=(city,lat if lat is None else round(lat,2),lon if lon is None else round(lon,2)); hit=WCACHE.get(key); now=time.time()
+    if hit and hit['exp']>now: return hit['w']
     try:
         import httpx
-        pr=dict(appid=k,units='metric',**(dict(lat=lat,lon=lon) if lat is not None else dict(q=city+',IN')))
-        r=httpx.get(os.getenv('WEATHER_BASE_URL','https://api.openweathermap.org/data/2.5/weather'),params=pr,timeout=5); r.raise_for_status(); j=r.json(); t=float(j['main']['temp'])
-        if not -60<t<60: raise ValueError
-        w={'available':True,'temp_c':t,'summary':str(j['weather'][0]['main'])[:30],'source':'OpenWeather'}
-    except Exception: w={'available':False,'reason':'weather service unavailable'}
-    WCACHE[key]=(time.time()+(600 if w['available'] else 60),w); return w
+        base=os.getenv('WEATHER_BASE_URL','https://api.openweathermap.org/data/2.5'); pr=dict(appid=k,units='metric',**(dict(lat=lat,lon=lon) if lat is not None else dict(q=city+',IN')))
+        r=httpx.get(base+'/weather',params=pr,timeout=float(os.getenv('WEATHER_TIMEOUT','5'))); r.raise_for_status(); j=r.json(); t=float(j['main']['temp'])
+        if not -60<t<60: raise ValueError('bad temperature')
+        fc=None
+        try:
+            f=httpx.get(base+'/forecast',params=dict(pr,cnt=3),timeout=float(os.getenv('WEATHER_TIMEOUT','5'))); f.raise_for_status(); L=f.json()['list'][:3]
+            fc={'next_hours':9,'max_temp_c':max(float(x['main']['temp']) for x in L),'rain_chance':max(float(x.get('pop',0)) for x in L)}
+        except Exception: pass
+        w={'available':True,'stale':False,'temp_c':t,'summary':str(j['weather'][0]['main'])[:30],'forecast':fc,'source':'OpenWeather','fetched_at':now}
+        WCACHE[key]={'exp':now+600,'at':now,'w':w}; return w
+    except Exception as e:
+        why='weather API key was rejected' if getattr(getattr(e,'response',None),'status_code',0) in(401,403) else 'weather service unavailable'
+        if hit and hit['w'].get('available') and now-hit['at']<7200:
+            w=dict(hit['w'],stale=True,reason=why+'; showing older data'); WCACHE[key]=dict(hit,exp=now+60); return w
+        w={'available':False,'reason':why}; WCACHE[key]={'exp':now+60,'at':0,'w':w}; return w
 @api('/api/suggestions',['GET'])
 def suggestions(u,p,b):
     if b.get('city') in CITIES: p=dict(p,city=b['city'])
@@ -500,7 +513,8 @@ def suggestions(u,p,b):
     h=time.gmtime(time.time()+19800).tm_hour; meal,pat=next((m,r) for a,z,m,r in MEALS if a<=h<z); w=weather(p['city'],lat,lon)
     wpat,wwhy='',''
     if w['available']:
-        if w['summary'] in('Rain','Drizzle','Thunderstorm'): wpat,wwhy='soup|pakora|tea|coffee|bhaji|khichdi',f"it is {w['summary'].lower()} ({w['temp_c']:.0f}°C)"
+        rc=(w.get('forecast') or {}).get('rain_chance',0)
+        if w['summary'] in('Rain','Drizzle','Thunderstorm') or rc>=0.5: wpat,wwhy='soup|pakora|tea|coffee|bhaji|khichdi',(f"it is {w['summary'].lower()} ({w['temp_c']:.0f}°C)" if w['summary'] in('Rain','Drizzle','Thunderstorm') else f'rain is likely in the next hours ({rc*100:.0f}% chance)')+(' (older data)' if w['stale'] else '')
         elif w['temp_c']>=32: wpat,wwhy='salad|fruit|custard|rasmalai|sprouts',f"it is hot ({w['temp_c']:.0f}°C)"
         elif w['temp_c']<=18: wpat,wwhy='khichdi|dal|paratha|bhaji|upma|tea',f"it is cool ({w['temp_c']:.0f}°C)"
     m=p.get('memory') or EMPTY(); ds=search(u,p,pat+('|'+wpat if wpat else ''),limit=50)

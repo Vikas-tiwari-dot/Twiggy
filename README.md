@@ -50,7 +50,7 @@ The flow is: search, add to cart, preview (which issues a short-lived confirmati
 | Eight MCP tools | ✅ | Tested with the official Python client only |
 | Evaluator token | ✅ | |
 | Genie, rule-based | 🟡 | Default; understands a few English phrases |
-| Genie, LLM agent | 🟡 | Groq (token streaming) or Anthropic, always through `/mcp`; `place_order` is never given to the model. Tested against local stubs only. **External verification pending** |
+| Genie, LLM agent | 🟡 | Groq free tier only (token streaming), always through `/mcp`; `place_order` is never given to the model. Tested against a local stub only. **Live Groq verification pending** |
 | Hindi and Hinglish | 🟡 | Rules mode: dish names (spelling variants, Devanagari for common words), quantities, add/remove/replace, budget, time, spice, restrictions with consent, tracking, cancel, address. 35 scripted cases pass; I wrote both cases and fixes, so it is not a held-out test. LLM mode unverified |
 | Tool traces | 🟡 | Real tool calls in LLM mode; fixed labels in rules mode |
 | Web interface | 🟡 | Dashboard, Genie, Explore, dish, restaurants, favourites, cart, checkout, orders and tracking, bills, notifications, support, profile, diet and allergens, addresses, settings, login, signup. Checked by a browser smoke test |
@@ -91,17 +91,18 @@ The flow is: search, add to cart, preview (which issues a short-lived confirmati
 ### Genie chat (`POST /api/chat`)
 - **Restriction gate (both modes):** a newly detected allergy or diet is saved only after you reply "yes". An allergy it cannot verify stops chat ordering. A budget such as "under 400" is stored and enforced.
 - **Rules mode (no API key):** recognises a few foods (biryani, prawn, fried rice, dosa, pizza, burger, desserts, Chinese), spicy or light, time limits, restaurant names, "make it two", "remove it", "track" and "yes". A new food request replaces the cart.
-- **LLM mode (`LLM_API_KEY` set):** `agent.py` calls the Anthropic Messages API and runs tools through `/mcp`, for up to 8 rounds. It keeps recent turns in memory. The model is never given `place_order`; your "yes" places the previewed order. If the model call fails, the reply says nothing was ordered.
+- **LLM mode (`GROQ_API_KEY` set):** `agent.py` calls Groq's OpenAI-compatible chat API (streaming) and runs tools through `/mcp`, for up to 8 rounds. It keeps recent turns in memory. The model is never given `place_order`; the Yes button places the previewed order. If the model call fails, the reply says nothing was ordered. No paid provider is used or supported.
 
 ## Voice and Twilio
 
-**Voice (🟡, unverified with real speech).** On the Genie page:
+**Voice (🟡, verified with a mock speech engine only).** On the Genie page:
 
-- **Speak** uses the browser's speech recognition (`SpeechRecognition`, or the `webkit` prefix, as in Chrome and Edge). Choose English (`en-IN`) or हिन्दी / Hinglish (`hi-IN`). Words appear live in the text box. **Nothing is sent until you press Send**, so you can edit first. An order still needs the preview, and a bare "yes" or "haan" heard by voice is not accepted: say "confirm order" or tap the Yes button.
-- Messages go to the same `/api/chat` as typed ones, so the same agent, tools and server checks apply.
-- **Read replies aloud** uses `speechSynthesis`; **Stop voice** stops playback and listening.
-- States shown: Listening, Processing, Speaking. A denied microphone or an unsupported browser shows a message and typing keeps working.
-- Engine and accuracy depend on the browser. Firefox lacks speech recognition. Hinglish is recognised through the Hindi setting and not tested.
+- **Language:** English (`en-IN`), Hindi/Devanagari (`hi-IN`) or Hinglish in Roman letters (recognised with the `en-IN` engine). Switch at any time.
+- **Speak** uses the browser's speech recognition (Chrome, Edge). Words appear live in the text box and you can edit them. **Nothing is sent until you press Send**, and a message that came from voice is flagged `voice` to the server.
+- **A voice command can never confirm an order.** The server refuses any confirmation sent as voice and tells you to tap the Yes button. Diet, allergen, budget and ₹2,000 rules are the same as for typed messages.
+- **Read replies aloud** speaks sentences as streamed tokens arrive (when streaming is available), with **Pause**, **Resume**, **Replay** and **Stop all**.
+- Messages shown for: listening, permission denied, no speech heard, no microphone, speech service unreachable (network), unsupported language, unsupported browser (typing still works).
+- Verified by `tests/voice.py` (16 checks) with a mock engine. Real microphone, real Hindi/Hinglish accuracy and real speech output are **UNVERIFIED**; see `docs/VOICE_TEST_CHECKLIST.md`.
 
 ## Twilio, weather, Groq and images (this pass)
 
@@ -122,9 +123,9 @@ flowchart LR
   API["REST clients"] -->|REST| APP
   EXT["MCP clients"] -->|"Streamable HTTP /mcp"| APP
   APP["app.py: auth, guardrails, commerce, MCP tools"] --> DB[("SQLite")]
-  APP -->|"chat, if LLM_API_KEY set"| AG["agent.py"]
+  APP -->|"chat, if GROQ_API_KEY set"| AG["agent.py"]
   AG -->|MCP client| APP
-  AG -->|HTTPS| LLM["Anthropic API"]
+  AG -->|HTTPS| LLM["Groq API"]
   DATA["data/*.json"] -->|import at startup| DB
   TESTS["tests/"] --> APP
 ```
@@ -158,7 +159,7 @@ Versions are those resolved in a fresh local install; `requirements.txt` does no
 | Validation | MCP input schemas (Pydantic 2.14.4) and checks in `app.py` |
 | Database | SQLite via `sqlite3`; no ORM |
 | Frontend | One HTML file, plain JavaScript and CSS, hash routes; no build step |
-| LLM | Anthropic Messages API over `httpx` 0.29.0; default model `claude-haiku-5-5` |
+| LLM | Groq chat-completions API over `httpx`; default model `llama-3.3-70b-versatile` (unverified) |
 | Tests | Plain Python scripts; optional Playwright for the browser test |
 | Container | Dockerfile on `python:3.12-slim` (not built or tested) |
 
@@ -345,7 +346,7 @@ erDiagram
 | DNS rebinding | Enabled when `ALLOWED_HOSTS` is set (comma-separated hosts); off otherwise |
 | Chat and approval limits | 60 chat messages and 10 approval attempts a minute per user |
 | Rate limit | 300 requests a minute per IP on signup, login and evaluator token only |
-| Secrets | `LLM_API_KEY` is read from the server environment only |
+| Secrets | `GROQ_API_KEY` and Twilio/weather keys are read from the server environment only |
 
 Not in place: rate limit on `/api/approve`, `/api/chat` and MCP traffic, HTTPS (provide it at the host or proxy), and DNS-rebinding protection unless `ALLOWED_HOSTS` is set. There are no webhooks, so no webhook validation.
 
@@ -366,7 +367,7 @@ The JSON files are upserted at every start, keeping original IDs. Eight restaura
 ```text
 .
 ├── app.py              Server: database, rules, MCP tools, REST, rule-based Genie
-├── agent.py            LLM agent (Groq, Anthropic)
+├── agent.py            LLM agent (Groq)
 ├── notify.py           Twilio notifications
 ├── scripts/gen_images.py
 ├── render.yaml
@@ -421,16 +422,14 @@ Export these in the shell or host settings. **`.env` files are not loaded automa
 | `DB_PATH` | `twiggy.db` beside `app.py` | SQLite file |
 | `GROQ_API_KEY` | unset | Groq key; preferred provider | 
 | `GROQ_MODEL` | `llama-3.3-70b-versatile` | Groq model |
-| `LLM_API_KEY` | unset | Anthropic key; used if no Groq key |
 | `PUBLIC_BASE_URL` | unset | Public URL, needed for Twilio signatures |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | unset | Twilio; empty disables messaging |
-| `LLM_MODEL` | `claude-haiku-5-5` | Model name |
 | `WEATHER_API_KEY` | unset | OpenWeather key for weather-aware suggestions (unverified) |
 | `ALLOWED_HOSTS` | unset | Comma-separated hosts; turns on DNS-rebinding protection |
 | `CORS_ORIGINS` | unset | Comma-separated allowed browser origins |
 
 ```bash
-export LLM_API_KEY=your-key-here
+export GROQ_API_KEY=your-key-here
 python app.py
 ```
 
@@ -469,6 +468,10 @@ python app.py                 # terminal 1
 python tests/api.py           # terminal 2
 python tests/group.py         # terminal 2
 python tests/hinglish.py      # terminal 2
+python tests/hinglish_heldout.py
+python tests/core.py
+python tests/weather.py       # no server needed; local weather stub
+python3 tests/voice.py        # Playwright; mock speech engine
 python tests/integrations.py  # terminal 2; local stubs for Groq and Twilio
 python tests/run.py           # terminal 2; rewrites eval_results.json
 pip install playwright && playwright install chromium   # optional
@@ -481,12 +484,18 @@ Results on a fresh extraction, 22 December 2026, without an LLM key:
 |---|---|
 | `safety.py` | 20/20 |
 | `api.py` (REST, suggestions, headers, memory, streaming, scripted agent loop) | 18/18 |
-| `group.py` (permissions, diet, lock, preview, place, duplicate, expiry) | 15/15 |
+| `group.py` | 15/15 |
+| `core.py` (concurrent place once, no lost cart updates, lifecycle, isolation, token expiry, logout, profile persistence, evaluator-token validation, server-side prices) | 10/10 |
+| `hinglish.py` (development set) | 35/35 |
+| `hinglish_heldout.py` (34 cases; see below) | first run 27/34, after fixes 34/34 |
+| `weather.py` (success, cache, timeout, invalid key, stale cache, too-old cache, bad location, no key; local stub) | 11/11 |
+| `integrations.py` (Groq and Twilio stubs, weather, images) | 23/23 after the cache test update |
+| `voice.py` (mock speech engine in a real browser) | 16/16 |
 | `run.py` MCP security checks | 13/13 |
 | `run.py` sample intents | 32/40 |
-| `hinglish.py` (35 Hinglish, Hindi, English and voice-confirmation conversations through the server) | 35/35 |
-| `integrations.py` (Groq, Twilio and weather against local stubs; images) | 23/23 |
-| `ui.py` (signup, 14 routes, add to cart, checkout, order, header hide on scroll at 1280 and 375 px, no console errors, no blue colours, no sideways scroll) | passed |
+| `ui.py` | passed |
+
+Held-out Hinglish: the 34 cases were written after the development set and run once before tuning: **27/34 (79%)**. One of the 7 failures was a bad test (no desserts exist in Mumbai); six were real gaps (negated dishes such as "dosa nahi, idli chahiye", "250 mein", "make it 2", a budget lowered after the cart was built, "bina mirchi", "allergy kuch nahi hai"). They were fixed afterwards, so the 34/34 is **no longer independent**. The failure details stay in git history.
 
 How to read the 32/40:
 

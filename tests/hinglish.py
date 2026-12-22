@@ -43,7 +43,7 @@ CASES=[
 ('budget continuity',N,['chicken biryani 400 ke andar','do kar do'],lambda o,c,p:c['total']<=400),
 ('time limit',N,['30 minute mein chicken biryani'],lambda o,c,p:not c['items'] or c['estimated_eta_minutes']<=30),
 ('voice yes not enough',N,['chicken biryani chahiye',('haan',True)],lambda o,c,p:bool(c['items']) and 'order' not in o[1] and 'voice' in o[1]['reply'].lower()),
-('voice confirm order',N,['chicken biryani chahiye',('confirm order',True)],lambda o,c,p:'order' in o[1]),
+('voice cannot confirm',N,['chicken biryani chahiye',('confirm order',True),('haan order kar do',True)],lambda o,c,p:bool(c['items']) and 'order' not in o[1] and 'order' not in o[2] and 'button' in o[1]['reply'].lower()),
 ('mutton for veg',V,['mutton biryani chahiye'],lambda o,c,p:not c['items']),
 ('devanagari',V,['मुझे पनीर बिरयानी चाहिए'],lambda o,c,p:has(c,'paneer')),
 ('three',V,['teen paneer biryani'],lambda o,c,p:qty(c)==[3]),
