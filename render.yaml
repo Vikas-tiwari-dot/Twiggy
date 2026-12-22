@@ -1,0 +1,23 @@
+# Render Blueprint. Deploy: New > Blueprint > pick the repository. SQLite needs a persistent disk (paid instance types only).
+# PostgreSQL is NOT supported by this code yet, so do not point DATABASE_URL at Neon.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /health
+    disk: {name: twiggy-data, mountPath: /data, sizeGB: 1}
+    envVars:
+      - {key: DB_PATH, value: /data/twiggy.db}
+      - {key: PYTHON_VERSION, value: "3.12.3"}
+      - {key: ALLOWED_HOSTS, sync: false}
+      - {key: CORS_ORIGINS, sync: false}
+      - {key: PUBLIC_BASE_URL, sync: false}
+      - {key: GROQ_API_KEY, sync: false}
+      - {key: GROQ_MODEL, value: llama-3.3-70b-versatile}
+      - {key: WEATHER_API_KEY, sync: false}
+      - {key: TWILIO_ACCOUNT_SID, sync: false}
+      - {key: TWILIO_AUTH_TOKEN, sync: false}
+      - {key: TWILIO_PHONE_NUMBER, sync: false}
+      - {key: TWILIO_WHATSAPP_NUMBER, sync: false}
