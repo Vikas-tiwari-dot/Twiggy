@@ -534,4 +534,4 @@ Future work: streaming, group orders, preference memory, Twilio, PostgreSQL with
 
 ## AI usage and credits
 
-The code and documentation were written with AI assistance (Claude Sonnet 5.5). Dataset: India AI Open Round 2 organisers. Libraries: Model Context Protocol Python SDK.
+The code and documentation were written with AI assistance (Claude Sonnet 5.5). Dataset: India AI Open Round 2 organisers. Libraries: Model Context Protocol Python.
