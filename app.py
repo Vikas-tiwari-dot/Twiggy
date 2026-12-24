@@ -214,6 +214,14 @@ def track_order(ctx:Context,order_id:Id)->OrderOut:
     """Order status: PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED or CANCELLED."""
     return track(me(ctx)[0],order_id)
 @mcp.tool()
+def get_usual_orders(ctx:Context)->dict:
+    """Read-only suggestions from this user's non-cancelled order history. Requires preference memory to be enabled. Never adds items or places orders."""
+    u, p = me(ctx)
+    enabled = bool((p.get('memory') or {}).get('enabled'))
+    return learn(u, enabled)
+
+
+@mcp.tool()
 def cancel_order(ctx:Context,order_id:Id)->OrderOut:
     """Cancel while PLACED or ACCEPTED."""
     return cancel(me(ctx)[0],order_id)
@@ -409,7 +417,10 @@ def login(b):
 def logout(u,p,b): q('update user set token=null where id=?',u); return {'ok':True}
 async def chat_core(u,p,text,token,emit=None,voice=False):
     limit(('chat',u),60); text=norm_text(text[:500])
-    if not(os.getenv('GROQ_API_KEY')) or u not in PROPOSE and re.fullmatch(r'\s*(yes|haan|confirm)[.! ]*',text.lower()): return dict(genie(u,p,text,voice),mode='rules')
+    yes_reply = bool(re.fullmatch(r'\s*(yes|haan|han|ha|ji|confirm)(,? place (it|the order))?[.!]?\s*|\s*(confirm order|order confirm (kar do|karo)|haan,? order kar do|place the order)[.!]?\s*', text.lower()))
+    no_reply = bool(re.fullmatch(r'\s*(no|nahi|nope|cancel|ruko|mat karo)[.! ]*', text.lower()))
+    if not os.getenv('GROQ_API_KEY') or (u not in PROPOSE and (yes_reply or (u in PENDING and no_reply))):
+        return dict(genie(u,p,text,voice),mode='rules')
     g=gate(u,p,text)
     if g:
         if 'saved' not in g: return g
@@ -548,12 +559,52 @@ def suggestions(u,p,b):
         d['why']='Because '+'; '.join(why)+'; open now in '+p['city']
     return dict(meal=meal,hour_ist=h,city=p['city'],weather=w,personalised=m['enabled'],dishes=ds[:8])
 EMPTY=lambda:{'enabled':False,'cuisines':[],'spice':None,'restaurants':[]}
-def learn(u):
+def learn(u, enabled=False):
     from collections import Counter
-    cu,rs,sp=Counter(),Counter(),[]
-    for (i,) in q('select id from ord where uid=? and cancelled=0',u):
-        o=track(u,i)['order']; r=rest(o['restaurant_id']); cu[r['cuisine']]+=1; rs[r['id']]+=1; sp+=[x['spice_level'] for x in o['items']]
-    return dict(based_on_orders=sum(rs.values()),cuisines=[c for c,_ in cu.most_common(3)],restaurants=[c for c,_ in rs.most_common(3)],spice=round(sum(sp)/len(sp)) if sp else None)
+
+    if not enabled:
+        return dict(enabled=False, based_on_orders=0,
+                    cuisines=[], restaurants=[], spice=None, usual=[])
+
+    cu, rs, sp, dishes = Counter(), Counter(), [], {}
+    for (i,) in q('select id from ord where uid=? and cancelled=0', u):
+        o = track(u, i)['order']
+        rid = o.get('restaurant_id')
+        if not rid:
+            continue
+        r = rest(rid)
+        cu[r['cuisine']] += 1
+        rs[rid] += 1
+
+        for item in o.get('items', []):
+            did = item.get('id')
+            if not did:
+                continue
+            key = (rid, did)
+            entry = dishes.setdefault(key, {
+                'dish_id': did,
+                'dish': str(item.get('name', ''))[:100],
+                'restaurant': r['name'],
+                'orders': 0
+            })
+            entry['orders'] += 1
+            if item.get('spice_level') is not None:
+                sp.append(item['spice_level'])
+
+    usual = sorted(
+        dishes.values(),
+        key=lambda x: (-x['orders'], x['dish'], x['restaurant'])
+    )[:5]
+
+    return dict(
+        enabled=True,
+        based_on_orders=sum(rs.values()),
+        cuisines=[c for c, _ in cu.most_common(3)],
+        restaurants=[c for c, _ in rs.most_common(3)],
+        spice=round(sum(sp) / len(sp)) if sp else None,
+        usual=usual
+    )
+
 @api('/api/memory',['GET','PUT','DELETE'])
 def memory(u,p,b):
     m=p.setdefault('memory',EMPTY())
@@ -564,7 +615,7 @@ def memory(u,p,b):
         if 'spice' in b: m['spice']=None if b['spice'] in(None,'') else max(1,min(5,int(b['spice'])))
         if 'restaurants' in b: m['restaurants']=[rest(x)['id'] for x in b['restaurants']][:10]
         saveprofile(u,p)
-    return dict(memory=m,learned=learn(u),note='Saved preferences only re-order suggestions. They never relax diet, allergen or budget rules.')
+    return dict(memory=m,learned=learn(u,m.get('enabled',False)),note='Saved preferences only re-order suggestions. They never relax diet, allergen or budget rules.')
 @api('/api/notifications/settings',['GET','PUT','DELETE'])
 def nsettings(u,p,b):
     s=notify.settings(p)
