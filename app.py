@@ -114,6 +114,22 @@ def preview(uid,p):
         q('update conf set used=1 where uid=?',uid)
         q('insert into conf values(?,?,?,?,?,0)',i,uid,digest(p,c),c['total'],time.time()+300)
         return dict(c,confirmation_id=i,expires_in_seconds=300,requires_high_value_confirmation=c['total']>2000,note='ETA is an estimate. Ask the user to confirm.')
+def tracking_snapshot(p,c):
+    r=rest(c['restaurant_id'])
+    def point(lat,lng):
+        try:
+            lat,lng=float(lat),float(lng)
+            if math.isfinite(lat) and math.isfinite(lng) and -90<=lat<=90 and -180<=lng<=180:
+                return {'lat':lat,'lng':lng}
+        except (TypeError,ValueError):
+            pass
+        return None
+    return {
+        'restaurant':point(r.get('lat'),r.get('lng')),
+        'customer':point(p.get('lat'),p.get('lng')),
+        'source':'simulated'
+    }
+
 def place(uid,p,confirmation_id):
     with LOCK:
         x=q('select hash,total,exp,used from conf where id=? and uid=?',confirmation_id,uid)
@@ -121,6 +137,7 @@ def place(uid,p,confirmation_id):
         c=cart(uid,p); validate(p,c)
         if digest(p,c)!=x[0][0]: raise ValueError('Cart or profile changed; preview again')
         if c['total']>2000 and confirmation_id not in APPROVED: raise ValueError('Above ₹2000 needs human approval: the account holder must POST /api/approve with their password')
+        c['tracking']=tracking_snapshot(p,c)
         oid='O'+secrets.token_hex(6)
         db.execute('begin immediate')
         try:
@@ -504,8 +521,79 @@ def orders(u,p,b):
     return [track(u,i) for (i,) in q('select id from ord where uid=? order by at desc',u)]
 @api('/api/orders/{id}',['GET'])
 def order(u,p,b): return track(u,b['id'])
+
+@api('/api/orders/{id}/map',['GET'])
+def ordermap(u,p,b):
+    o=track(u,b['id'])
+    snap=o['order'].get('tracking')
+    if not snap:
+        return {'available':False,
+                'reason':'This order has no saved location snapshot.',
+                'status':o['status'],'source':'unavailable',
+                'is_live_gps':False}
+    a=q('select at from ord where id=? and uid=?',b['id'],u)
+    age=max(0,time.time()-a[0][0]) if a else 0
+    origin=snap.get('restaurant')
+    destination=snap.get('customer')
+    rider=None
+    if origin and destination and o['status']=='OUT_FOR_DELIVERY':
+        f=max(0,min(1,(age-180)/120))
+        rider={
+            'lat':origin['lat']+(destination['lat']-origin['lat'])*f,
+            'lng':origin['lng']+(destination['lng']-origin['lng'])*f
+        }
+    return {
+        'available':bool(origin and destination),
+        'reason':None if origin and destination else
+            'Restaurant or customer coordinates are unavailable.',
+        'status':o['status'],'restaurant':origin,
+        'customer':destination,'rider':rider,
+        'source':'simulated','is_live_gps':False
+    }
+
 @api('/api/orders/{id}/cancel')
 def cancelorder(u,p,b): return cancel(u,b['id'])
+
+@mcp.custom_route('/api/orders/{id}/stream',methods=['GET'])
+async def order_stream(req):
+    a=auth(req)
+    if not a:
+        return JSONResponse({'error':'Unauthorized'},401)
+    oid=req.path_params['id']
+    try:
+        track(a[0],oid)
+    except ValueError:
+        return JSONResponse({'error':'Order not found'},404)
+
+    async def gen():
+        started=time.monotonic()
+        while time.monotonic()-started<3600:
+            if await req.is_disconnected():
+                break
+            try:
+                o=track(a[0],oid)
+            except ValueError:
+                break
+            payload={
+                'order_id':oid,
+                'status':o['status'],
+                'server_time':time.time()
+            }
+            yield 'data: '+json.dumps(payload)+'\n\n'
+            if o['status'] in ('DELIVERED','CANCELLED'):
+                break
+            await asyncio.sleep(5)
+
+    return StreamingResponse(
+        gen(),
+        media_type='text/event-stream',
+        headers={
+            'Cache-Control':'no-cache, no-store',
+            'X-Accel-Buffering':'no',
+            'Connection':'keep-alive'
+        }
+    )
+
 @mcp.custom_route('/api/images',methods=['GET'])
 async def images(r):
     I=json.load(open(ROOT/'data/images.json')); ok=lambda u:isinstance(u,str) and (u.startswith('https://') or u.startswith('http://') or u.startswith('/'))
@@ -761,7 +849,7 @@ async def index(r): return FileResponse(ROOT/'index.html')
 @mcp.custom_route('/health',methods=['GET'])
 async def health(r): return JSONResponse({'ok':True,'restaurants':q('select count(*) from rest')[0][0],'dishes':q('select count(*) from dish')[0][0]})
 inner=mcp.streamable_http_app()
-SEC=[(b'x-content-type-options',b'nosniff'),(b'x-frame-options',b'DENY'),(b'referrer-policy',b'no-referrer'),(b'content-security-policy',b"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: https:")]
+SEC=[(b'x-content-type-options',b'nosniff'),(b'x-frame-options',b'DENY'),(b'referrer-policy',b'strict-origin-when-cross-origin'),(b'content-security-policy',b"default-src 'self'; style-src 'self' 'unsafe-inline' https://unpkg.com; script-src 'self' 'unsafe-inline' https://unpkg.com; connect-src 'self'; img-src 'self' data: https:")]
 async def app(scope,receive,send):
     if scope['type']!='http': return await inner(scope,receive,send)
     h=dict(scope['headers']); o=h.get(b'origin',b'').decode(); cors=[(b'access-control-allow-origin',o.encode()),(b'vary',b'Origin')] if o and o in CORS else []

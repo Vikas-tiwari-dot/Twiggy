@@ -1,4 +1,5 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--c:#F16A45;--o:#E98A62;--p:#FFF0E9;--w:#FAF9F6;--s:#F7F3EC;--t:#242424;--m:#77736D;--b:#EDEAE5;--g:#4C8C4A;--a:#C98A1B}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--t);font:15px/1.5 system-ui,sans-serif;accent-color:var(--c)}
@@ -22,10 +23,13 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 .step{display:inline-block;padding:4px 10px;border-radius:14px;background:var(--s);color:var(--m);margin:2px}.step.on{background:var(--c);color:#fff}
 form.col{display:grid;gap:10px;max-width:420px}
 @media(max-width:860px){nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;border-bottom:1px solid var(--b);padding:8px}nav.open{display:flex}.burger{display:block;background:#fff;color:var(--t);border-color:var(--b)}.genie{grid-template-columns:1fr}.tools input{display:none}.logo{flex:1}}
+#tracking-map{height:340px;width:100%;border-radius:12px;background:var(--s);z-index:1}#address-picker-map{height:360px;width:100%;border-radius:12px;background:var(--s);z-index:1}
+.leaflet-container{font:13px system-ui,sans-serif}
 </style>
 <header><button class="burger ghost" id=bg aria-label=Menu>☰</button><a class=logo href="#/">Twiggy <i>Genie</i></a><nav id=nav></nav>
 <div class=tools><input id=hs placeholder="Search food" aria-label=Search><a href="#/notifications" id=nt>Alerts</a><a href="#/cart" id=ct>Cart</a><a class=av id=av href="#/profile">?</a></div></header>
 <main id=v></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'₹'+n;
 let T=localStorage.T,timer,rec,ac,vf=false,listening=false,lastReply='',spoken=0,spokenAny=false;
@@ -106,8 +110,73 @@ if(hi)$('#ap').onclick=async()=>{try{await api('POST','/api/approve',{confirmati
 $('#pl').onclick=async()=>{try{const o=await api('POST','/api/orders',{confirmation_id:c.confirmation_id});toast('Order placed');location.hash='#/order/'+o.order_id}catch(x){toast(x.message,1)}}}catch(x){$('#co').innerHTML=`<p class=err>${E(x.message)}</p><a href="#/cart">Back to cart</a>`}};
 P.orders=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Order History</h1>${o.map(x=>`<a class=box style="display:block;margin:8px 0" href="#/order/${x.order_id}">${x.order_id} · ${E(x.order.restaurant)} · ${money(x.order.total)} · <b>${x.status}</b></a>`).join('')||empty('You have not placed any orders yet.')}`};
 const STEPS=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
-P.order=async id=>{const draw=async()=>{const o=await api('GET','/api/orders/'+id),i=STEPS.indexOf(o.status);v.innerHTML=`<h1>Order ${E(o.order_id)}</h1><p>${o.status=='CANCELLED'?'<span class=step>CANCELLED</span>':STEPS.map((s,k)=>`<span class="step ${k<=i?'on':''}">${s.replace(/_/g,' ')}</span>`).join('')}</p><p class=m>Status is simulated by the server and refreshes every 5 seconds. ETA at order time: about ${o.order.estimated_eta_minutes} min (estimate). No live location is available.</p><div class=box><b>${E(o.order.restaurant)}</b>${o.order.items.map(x=>`<div class=row><span>${E(x.name)} × ${x.qty}</span><span>${money(x.price*x.qty)}</span></div>`).join('')}<hr><div class=row><b>Total</b><b>${money(o.order.total)}</b></div></div>${['PLACED','ACCEPTED'].includes(o.status)?'<p><button class=ghost id=cn>Cancel order</button></p>':''}`;const c=$('#cn');if(c)c.onclick=async()=>{try{await api('POST','/api/orders/'+id+'/cancel');toast('Order cancelled');draw()}catch(x){toast(x.message,1)}};if(['DELIVERED','CANCELLED'].includes(o.status)){clearInterval(timer)}};await draw();timer=setInterval(()=>draw().catch(()=>{}),5000)};
-P.bills=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Bills and Payments</h1><p class=m>These are the totals calculated at checkout. Online payment is not implemented.</p>${o.length?`<table><tr><th>Order<th>Restaurant<th>Subtotal<th>Delivery<th>Tax<th>Total<th>Status</tr>${o.map(x=>`<tr><td><a href="#/order/${x.order_id}">${x.order_id}</a><td>${E(x.order.restaurant)}<td>${money(x.order.subtotal)}<td>${money(x.order.delivery_fee)}<td>${money(x.order.tax)}<td>${money(x.order.total)}<td>${x.status}</tr>`).join('')}</table>`:empty('No bills yet.')}`};
+P.order=async id=>{
+let map=null,markers={};
+const tag=String.fromCharCode(60);
+v.innerHTML=`${tag}h1 id=order-heading>${tag}/h1>
+${tag}p id=order-steps>${tag}/p>
+${tag}p id=order-message class=m>${tag}/p>
+${tag}div class=box>${tag}b>Delivery tracking${tag}/b>
+${tag}p class=m>Simulated rider — not live GPS. The rider marker is illustrative, not a real-time location.${tag}/p>
+${tag}div id=tracking-map>${tag}/div>
+${tag}p id=map-note class=m>${tag}/p>${tag}/div>
+${tag}div class=box id=order-details>${tag}/div>
+${tag}div id=order-cancel-wrap>${tag}/div>`;
+const draw=async()=>{
+const [o,m]=await Promise.all([
+api('GET','/api/orders/'+id),
+api('GET','/api/orders/'+id+'/map')
+]);
+const i=STEPS.indexOf(o.status);
+$('#order-heading').textContent='Order '+o.order_id;
+$('#order-steps').innerHTML=o.status=='CANCELLED'
+?'<span class=step>CANCELLED</span>'
+:STEPS.map((s,k)=>'<span class="step '+(k<=i?'on':'')+'">'+s.replace(/_/g,' ')+'</span>').join('');
+$('#order-message').textContent='Status is simulated by the server and refreshes every 5 seconds. ETA at order time: about '+o.order.estimated_eta_minutes+' min (estimate).';
+$('#order-details').innerHTML='<b>'+E(o.order.restaurant)+'</b>'+o.order.items.map(x=>'<div class=row><span>'+E(x.name)+' × '+x.qty+'</span><span>'+money(x.price*x.qty)+'</span></div>').join('')+'<hr><div class=row><b>Total</b><b>'+money(o.order.total)+'</b></div>';
+$('#order-cancel-wrap').innerHTML=['PLACED','ACCEPTED'].includes(o.status)?'<p><button class=ghost id=cn>Cancel order</button></p>':'';
+
+const mapEl=$('#tracking-map'),note=$('#map-note');
+if(!m.available||!m.restaurant||!m.customer){
+mapEl.style.display='none';
+note.textContent=m.reason||'Map unavailable: location coordinates are missing.';
+if(map){map.remove();map=null;markers={}}
+}else if(!window.L){
+mapEl.style.display='none';
+note.textContent='Map library could not load. Order status remains available.';
+}else{
+mapEl.style.display='block';
+note.textContent=m.rider?'Simulated rider position shown.':'Restaurant and delivery address shown. Rider marker appears when out for delivery.';
+const point=x=>[Number(x.lat),Number(x.lng)];
+if(!map){
+map=L.map(mapEl,{scrollWheelZoom:false}).setView(point(m.restaurant),12);
+L.tileLayer('https:'+'//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,
+attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+markers.restaurant=L.circleMarker(point(m.restaurant),{radius:9,color:'#4C8C4A',fillColor:'#4C8C4A',fillOpacity:1}).addTo(map).bindPopup('Restaurant');
+markers.customer=L.circleMarker(point(m.customer),{radius:9,color:'#F16A45',fillColor:'#F16A45',fillOpacity:1}).addTo(map).bindPopup('Delivery address');
+map.fitBounds([point(m.restaurant),point(m.customer)],{padding:[28,28],maxZoom:13});
+}else{
+markers.restaurant.setLatLng(point(m.restaurant));
+markers.customer.setLatLng(point(m.customer));
+}
+if(m.rider){
+if(!markers.rider)markers.rider=L.circleMarker(point(m.rider),{radius:8,color:'#C98A1B',fillColor:'#C98A1B',fillOpacity:1}).addTo(map).bindPopup('Simulated rider — not live GPS');
+else markers.rider.setLatLng(point(m.rider));
+}else if(markers.rider){map.removeLayer(markers.rider);delete markers.rider}
+map.invalidateSize();
+}
+const c=$('#cn');
+if(c)c.onclick=async()=>{
+try{await api('POST','/api/orders/'+id+'/cancel');toast('Order cancelled');await draw()}
+catch(x){toast(x.message,1)}
+};
+if(['DELIVERED','CANCELLED'].includes(o.status))clearInterval(timer);
+};
+await draw();
+timer=setInterval(()=>draw().catch(x=>console.error('Order refresh failed:',x)),5000);
+};P.bills=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Bills and Payments</h1><p class=m>These are the totals calculated at checkout. Online payment is not implemented.</p>${o.length?`<table><tr><th>Order<th>Restaurant<th>Subtotal<th>Delivery<th>Tax<th>Total<th>Status</tr>${o.map(x=>`<tr><td><a href="#/order/${x.order_id}">${x.order_id}</a><td>${E(x.order.restaurant)}<td>${money(x.order.subtotal)}<td>${money(x.order.delivery_fee)}<td>${money(x.order.tax)}<td>${money(x.order.total)}<td>${x.status}</tr>`).join('')}</table>`:empty('No bills yet.')}`};
 P.notifications=async()=>{const [o,ns]=await Promise.all([api('GET','/api/orders'),api('GET','/api/notifications/settings')]),S=ns.settings;v.innerHTML=`<h1>Notifications</h1><p class=m>Order status updates in the app, plus optional SMS, WhatsApp or call alerts to a number you choose.</p><div class=box><b>Message alerts</b><p class=m>${ns.twilio_configured?'Messaging is configured on this server.':'Messaging is not configured on this server, so nothing will be sent.'} ${E(ns.note)}</p><form id=nf class=col><input name=phone placeholder="+919876543210" value="${E(S.phone)}"><label><input type=checkbox name=sms ${S.sms?'checked':''}> SMS</label><label><input type=checkbox name=whatsapp ${S.whatsapp?'checked':''}> WhatsApp</label><label><input type=checkbox name=voice ${S.voice?'checked':''}> Calls for out-for-delivery and delivered</label><label><input type=checkbox name=consent ${S.consent_at?'checked':''}> I agree to receive these messages</label><div class=row style="justify-content:flex-start"><button>Save</button><button type=button class=ghost id=nt2>Send test SMS</button><button type=button class=ghost id=no>Opt out of all</button></div></form></div><h3>Order updates</h3>${o.map(x=>`<div class=box style="margin:8px 0">Order ${x.order_id} from ${E(x.order.restaurant)} is <b>${x.status.replace(/_/g,' ')}</b>.</div>`).join('')||empty('No notifications.')}`;
 $('#nf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('PUT','/api/notifications/settings',{phone:f.get('phone'),sms:f.has('sms'),whatsapp:f.has('whatsapp'),voice:f.has('voice'),consent:f.has('consent')});toast('Saved')}catch(x){toast(x.message,1)}};
 $('#nt2').onclick=async()=>{try{const r=await api('POST','/api/notifications/test',{channel:'sms'});toast(r.sent?'Accepted by Twilio; delivery not confirmed':'Not sent: '+(r.reason||r.error),!r.sent)}catch(x){toast(x.message,1)}};
@@ -117,7 +186,102 @@ const AL=['peanut','tree_nut','shellfish','dairy','gluten','soy','egg'];
 async function save(b){try{await api('PUT','/api/profile',b);toast('Saved');badge();setAv()}catch(x){toast(x.message,1)}}
 P.profile=async()=>{const p=await api('GET','/api/profile');v.innerHTML=`<h1>Profile</h1><form id=f class=col><input name=name placeholder=Name value="${E(p.name||'')}"><select name=city>${['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'].map(c=>`<option ${c==p.city?'selected':''}>${c}`).join('')}</select><button>Save</button></form><p><a href="#/addresses"><u>Addresses</u></a> · <a href="#/diet"><u>Diet and allergens</u></a></p>`;$('#f').onsubmit=e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.target)))}};
 P.diet=async()=>{const p=await api('GET','/api/profile');v.innerHTML=`<h1>Dietary Preferences and Allergens</h1><form id=f class=col><select name=diet>${[['veg','Vegetarian'],['nonveg','Non-vegetarian'],['jain','Jain'],['eggetarian','Eggetarian']].map(([k,n])=>`<option value=${k} ${k==p.diet?'selected':''}>${n}`).join('')}</select><div>${AL.map(a=>`<label style="display:block"><input type=checkbox name=al value=${a} ${p.allergens.includes(a)?'checked':''}> ${a.replace('_',' ')}</label>`).join('')}</div><input name=budget type=number min=1 placeholder="Default budget in ₹ (blank for none)" value="${p.budget||''}"><button>Save</button></form><p class=m>${p.chat_budget?'A budget of '+money(p.chat_budget)+' from chat is active; saving here replaces it.':''} Jain is stricter than vegetarian. Allergens are checked on the server for every dish.</p>`;$('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);save({diet:f.get('diet'),allergens:f.getAll('al'),budget:f.get('budget')?+f.get('budget'):null})}};
-P.addresses=async()=>{const a=await api('GET','/api/addresses');v.innerHTML=`<h1>Delivery Addresses</h1>${a.map(x=>`<div class=box style="margin:6px 0"><div class=row><span><b>${E(x.label)}</b> <span class=m>${x.lat}, ${x.lng}</span></span><button class=ghost data-del="${x.id}">Delete</button></div></div>`).join('')||empty('No saved addresses.')}<h3>Add address</h3><form id=f class=col><input name=label required placeholder="Label, e.g. Home"><input name=lat type=number step=any required placeholder=Latitude><input name=lng type=number step=any required placeholder=Longitude><label><input type=checkbox name=default value=1> Use as default</label><button>Add</button></form><p class=m>Coordinates are used for delivery time estimates.</p>`;$('#f').onsubmit=async e=>{e.preventDefault();try{await api('POST','/api/addresses',Object.fromEntries(new FormData(e.target)));toast('Address added');P.addresses()}catch(x){toast(x.message,1)}};document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{await api('DELETE','/api/addresses/'+b.dataset.del);P.addresses()}catch(x){toast(x.message,1)}})};
+P.addresses=async()=>{
+const [a,profile]=await Promise.all([
+api('GET','/api/addresses'),
+api('GET','/api/profile')
+]);
+const cities={
+Delhi:[28.6139,77.2090],
+Mumbai:[19.0760,72.8777],
+Bengaluru:[12.9716,77.5946],
+Hyderabad:[17.3850,78.4867],
+Chennai:[13.0827,80.2707],
+Pune:[18.5204,73.8567]
+};
+const center=cities[profile.city]||[20.5937,78.9629];
+
+v.innerHTML=`<h1>Delivery Addresses</h1>
+${a.map(x=>`<div class=box style="margin:6px 0">
+<div class=row>
+<span><b>${E(x.label)}</b> <span class=m>${Number(x.lat).toFixed(6)}, ${Number(x.lng).toFixed(6)}</span></span>
+<button class=ghost data-del="${x.id}">Delete</button>
+</div></div>`).join('')||empty('No saved addresses.')}
+<h3>Add delivery address</h3>
+<p class=m>Move the map and click your delivery location. You can also drag the marker to adjust it.</p>
+<div id=address-picker-map></div>
+<p id=address-map-note class=m></p>
+<form id=f class=col>
+<input name=label required maxlength=60 placeholder="Address label, e.g. Home">
+<input name=lat type=number step=any required placeholder="Latitude" readonly>
+<input name=lng type=number step=any required placeholder="Longitude" readonly>
+<label><input type=checkbox name=default value=1 ${a.length?'':'checked'}> Use as default delivery address</label>
+<button>Add address</button>
+</form>
+<p class=m>Coordinates are saved only after you submit this form.</p>`;
+
+const form=$('#f'),lat=form.elements.lat,lng=form.elements.lng;
+const note=$('#address-map-note');
+let map=null,pin=null;
+
+const setCoords=(point)=>{
+lat.value=point.lat.toFixed(6);
+lng.value=point.lng.toFixed(6);
+note.textContent='Selected location: '+lat.value+', '+lng.value;
+};
+
+if(window.L){
+map=L.map('address-picker-map',{scrollWheelZoom:false}).setView(center,12);
+L.tileLayer('https:'+'//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,
+attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const place=(point)=>{
+if(!pin){
+pin=L.marker(point,{draggable:true}).addTo(map);
+pin.on('dragend',()=>setCoords(pin.getLatLng()));
+}else pin.setLatLng(point);
+setCoords({lat:point.lat,lng:point.lng});
+};
+
+map.on('click',e=>place(e.latlng));
+note.textContent='Click anywhere on the map to place your delivery pin.';
+requestAnimationFrame(()=>map.invalidateSize());
+}else{
+$('#address-picker-map').style.display='none';
+lat.readOnly=false;
+lng.readOnly=false;
+note.textContent='Map could not load. Enter latitude and longitude manually.';
+}
+
+form.onsubmit=async e=>{
+e.preventDefault();
+try{
+const body={
+label:form.elements.label.value,
+lat:Number(lat.value),
+lng:Number(lng.value),
+default:form.elements.default.checked
+};
+if(!Number.isFinite(body.lat)||!Number.isFinite(body.lng)){
+toast('Select a location on the map first.',1);
+return;
+}
+await api('POST','/api/addresses',body);
+toast('Address saved');
+P.addresses();
+}catch(x){toast(x.message,1)}
+};
+
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+try{
+await api('DELETE','/api/addresses/'+b.dataset.del);
+toast('Address deleted');
+P.addresses();
+}catch(x){toast(x.message,1)}
+});
+};
 P.settings=async()=>{v.innerHTML=`<h1>Settings</h1><div class=grid><a class=card href="#/profile"><b>Profile</b><div class=m>Name and city</div></a><a class=card href="#/diet"><b>Diet and allergens</b><div class=m>Preferences and budget</div></a><a class=card href="#/addresses"><b>Addresses</b></a><a class=card href="#/memory"><b>Preference memory</b></a><a class=card href="#/group"><b>Group order</b></a></div><p class=m>Sessions last 7 days.</p><button id=lo>Log out</button>`;$('#lo').onclick=async()=>{try{await api('POST','/api/logout')}catch{}delete localStorage.T;T=null;location.hash='#/login'}};
 P.memory=async()=>{const [m,rs]=await Promise.all([api('GET','/api/memory'),api('GET','/api/restaurants')]),M=m.memory,L=m.learned,cu=[...new Set(rs.map(r=>r.cuisine))].sort();
 v.innerHTML=`<h1>Preference memory</h1><p class=m>${E(m.note)} Nothing is learned or saved unless you press Save.</p><form id=f class=col><label><input type=checkbox name=enabled ${M.enabled?'checked':''}> Use my saved preferences to order suggestions</label><div>${cu.map(c=>`<label style="display:block"><input type=checkbox name=c value="${E(c)}" ${M.cuisines.includes(c)?'checked':''}> ${E(c)}</label>`).join('')}</div><select name=spice><option value="">No spice preference${[1,2,3,4,5].map(n=>`<option value=${n} ${M.spice==n?'selected':''}>Spice ${n}`).join('')}</select><button>Save</button></form>
