@@ -2,9 +2,9 @@
 
 Order food through a chat assistant or any MCP client, with diet, allergy, budget and confirmation rules enforced by the server.
 
-Built for India AI Open, Round 2, AI Engineer (Build). This README describes the code in `twiggy-genie-final.zip` as of 22 December 2026 (updated after the frontend pass; the SHA-256 is given in the delivery message).
+Built for India AI Open, Round 2, AI Engineer (Build). This README describes the repository state as of 24 December 2026, including the delivery-address map picker and order-tracking implementation.
 
-**Status: working backend, MCP server and a multi-page web app, tested locally. Not feature complete (no group ordering, recipes, preference memory or Twilio), no live-model run, not deployed.**
+**Status: working backend, MCP server and multi-page web app, tested locally. Group ordering and opt-in preference memory are implemented. Delivery-address map selection and simulated order tracking are implemented. Recipes are not implemented. Live Groq, weather and Twilio integrations remain unverified; the project is not deployed.**
 
 Status key: ✅ implemented and checked locally · 🟡 partial or unverified · ❌ not implemented
 
@@ -13,6 +13,7 @@ Status key: ✅ implemented and checked locally · 🟡 partial or unverified ·
 - [Overview](#overview)
 - [Feature status](#feature-status)
 - [Features in detail](#features-in-detail)
+- [Delivery map and order tracking](#delivery-map-and-order-tracking)
 - [Voice and Twilio](#voice-and-twilio)
 - [Architecture](#architecture)
 - [Technology stack](#technology-stack)
@@ -40,27 +41,27 @@ The flow is: search, add to cart, preview (which issues a short-lived confirmati
 
 | Feature | Status | Notes |
 |---|---|---|
-| Signup, login, logout | ✅ | API only; no screens |
+| Signup, login, logout | ✅ | API and web screens |
 | Profile, diet, allergens, budget | ✅ | `/api/profile` |
-| Delivery addresses | 🟡 | Add, list, delete in the app; no edit |
+| Delivery addresses | ✅ | Add, list and delete; Leaflet/OpenStreetMap pin picker, draggable marker, saved coordinates and default address |
 | Restaurant and dish search, menus | ✅ | REST and MCP |
 | Cart, preview, order, cancel | ✅ | |
 | Order history and status | ✅ | Status is simulated on a timer |
-| Favourites | ✅ | API only |
+| Favourites | ✅ | Web app and API |
 | Eight MCP tools | ✅ | Tested with the official Python client only |
 | Evaluator token | ✅ | |
 | Genie, rule-based | 🟡 | Default; understands a few English phrases |
 | Genie, LLM agent | 🟡 | Groq free tier only (token streaming), always through `/mcp`; `place_order` is never given to the model. Tested against a local stub only. **Live Groq verification pending** |
 | Hindi and Hinglish | 🟡 | Rules mode: dish names (spelling variants, Devanagari for common words), quantities, add/remove/replace, budget, time, spice, restrictions with consent, tracking, cancel, address. 35 scripted cases pass; I wrote both cases and fixes, so it is not a held-out test. LLM mode unverified |
 | Tool traces | 🟡 | Real tool calls in LLM mode; fixed labels in rules mode |
-| Web interface | 🟡 | Dashboard, Genie, Explore, dish, restaurants, favourites, cart, checkout, orders and tracking, bills, notifications, support, profile, diet and allergens, addresses, settings, login, signup. Checked by a browser smoke test |
+| Web interface | ✅ | Dashboard, Genie, Explore, dishes, restaurants, favourites, cart, checkout, orders and tracking, bills, notifications, support, profile, diet and allergens, addresses, settings, login and signup. Browser smoke test passed |
 | Bills, notifications, support | 🟡 | Bills show checkout totals (no online payment). Notifications are in-app order statuses only. Support stores messages with no replies |
 | Streaming | 🟡 | `/api/chat/stream`: tool events always; token-by-token text with Groq (tested on a stub). Rules mode sends the final reply only |
 | Voice input and read-aloud | 🟡 | Browser speech APIs; implemented, not verified with a real microphone or in Hindi |
 | Group ordering | ✅ | Shared link, join, own items, per-person totals, organizer preview and placement. Checked by API tests and a browser smoke test |
 | Contextual suggestions | 🟡 | Time of day and manual city (tested); weather by city or browser location, cached 10 min, falls back silently. **Live weather verification pending** |
-| | Preference memory | ✅ | Off by default; saved only when you press Save; deletable; only re-orders suggestions |
-| Pushed live tracking | ❌ | The tracking page polls every 5 s |
+| Preference memory | ✅ | Off by default; saved only after explicit Save; deletable; affects suggestion ordering |
+| Order tracking map | ✅ | Restaurant and saved delivery coordinates, simulated rider marker, map endpoint and authenticated SSE endpoint; frontend status refreshes every 5 seconds. Not live GPS |
 | Twilio SMS, WhatsApp, calls | 🟡 | Opt-in, retries, duplicate guard, signed webhooks, STOP handling; tested on a local stub. **Live delivery verification pending** |
 | Food images | ✅ | Central `data/images.json`, fallbacks; no real photos supplied |
 | Recipes | ❌ | Not built |
@@ -74,8 +75,9 @@ The flow is: search, add to cart, preview (which issues a short-lived confirmati
 - **Rules:** password of 8 or more characters; diet is `veg`, `nonveg`, `jain` or `eggetarian`; unknown allergens are rejected. Logging in again replaces the previous token.
 
 ### Addresses and favourites
-- **Use:** add an address with `label`, `lat`, `lng`; the first one, or one sent with `default`, is used for ETA. Favourite a dish by ID.
-- **Rules:** coordinates are range-checked. There is no geocoding or address text field.
+- **Use:** open Settings → Addresses, enter an address label and select its location on the map. Click the map to place a pin; drag the marker to adjust it. Save the address to persist its label and coordinates. The first saved address, or an address submitted with `default: true`, becomes the profile's default delivery location. Favourite a dish by ID.
+- **Map:** Leaflet renders the map using OpenStreetMap tiles. The picker stores latitude and longitude; it does not perform reverse geocoding or automatically convert a pin into a postal address.
+- **Rules:** the API validates latitude and longitude ranges. Addresses can be listed and deleted; editing an existing address is not currently exposed.
 
 ### Search and menus
 - **Use:** filter dishes by name, cuisine, price, ETA, rating or restaurant; filter restaurants by name, cuisine or rating.
@@ -87,6 +89,15 @@ The flow is: search, add to cart, preview (which issues a short-lived confirmati
 - **Rules:** one restaurant per cart, 50 units per dish, correct city, open restaurant, diet, allergens and budget. Totals are calculated on the server: subtotal + ₹30 delivery + 5% tax (both assumed values).
 - **Status:** `PLACED` → `ACCEPTED` (after 30 s) → `PREPARING` (60 s) → `OUT_FOR_DELIVERY` (180 s) → `DELIVERED` (300 s). Cancellation is allowed only while `PLACED` or `ACCEPTED`.
 - **ETA:** longest preparation time plus straight-line distance at about 25 km/h. Without an address, the average location of the city's restaurants is used. It is an estimate.
+- **Location snapshot:** when an order is placed, the tracking location data is saved with that order. Later profile/address changes do not rewrite an existing order's snapshot.
+
+### Delivery map and order tracking
+
+- **Address picker:** the Addresses page uses Leaflet and OpenStreetMap. A user can click the map to place a pin and drag the marker to refine the location. The selected latitude and longitude are submitted with the address label; the backend validates coordinate ranges and saves the address. The first address or an explicitly selected default address supplies the profile's delivery coordinates.
+- **Order map:** `GET /api/orders/{id}/map` returns the order's saved restaurant and customer locations, tracking source and simulated rider position when the order is out for delivery. The map is based on the order-time location snapshot, not the user's current profile coordinates.
+- **Rider marker:** rider movement is simulated for demonstration. It is not a real rider, device location or live GPS feed. The map explicitly identifies this limitation.
+- **Status refresh:** the web tracking page refreshes order status and map data every 5 seconds. The backend also exposes an authenticated Server-Sent Events stream at `GET /api/orders/{id}/stream`; the G3 test verifies authentication and event delivery. The current frontend uses polling rather than that SSE stream.
+- **Missing location:** older orders without a saved customer-location snapshot cannot show a complete delivery route. The API reports that location data is unavailable rather than inventing a destination.
 
 ### Genie chat (`POST /api/chat`)
 - **Restriction gate (both modes):** a newly detected allergy or diet is saved only after you reply "yes". An allergy it cannot verify stops chat ordering. A budget such as "under 400" is stored and enforced.
@@ -265,6 +276,8 @@ curl -X POST http://localhost:8000/api/eval/token \
 | `GET /api/orders` | History | | List of orders |
 | `GET /api/orders/{id}` | Status and detail | | One order |
 | `POST /api/orders/{id}/cancel` | Cancel | | Order with `CANCELLED` |
+| `GET /api/orders/{id}/map` | Order tracking map data | | Saved restaurant/customer locations, simulated rider position when applicable, `source`, `is_live_gps` |
+| `GET /api/orders/{id}/stream` | Authenticated order-status SSE stream | | `text/event-stream` status events |
 | `POST /api/chat/stream` | Streamed chat | `{"text":"..."}` | `text/event-stream` of `{type: tool, tool_result, text, done, error}` events |
 | `GET/PUT/DELETE /api/memory` | View, save, delete preferences and see suggestions learned from orders | `{"enabled","cuisines","spice","restaurants"}` | `{"memory","learned","note"}` |
 | `POST /api/groups` | Create group order | `{"budget?","hours?"}` | `{"id","link"}` |
@@ -399,10 +412,10 @@ The JSON files are upserted at every start, keeping original IDs. Eight restaura
 
 ## Setup
 
-Requirements: Python 3.10 or newer and `pip`. There is no repository to clone yet, no frontend install and no separate MCP process.
+Requirements: Python 3.10 or newer and `pip`. The frontend is served by the Python application; there is no separate frontend build or MCP process.
 
 ```bash
-unzip twiggy-genie-final.zip -d twiggy-genie
+git clone https://github.com/Vikas-tiwari-dot/Twiggy.git twiggy-genie
 cd twiggy-genie
 python3 -m venv .venv
 . .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -520,17 +533,20 @@ There is no coverage measurement, browser test, lint or type check.
 
 ## Limitations and future work
 
-Known problems:
+Known problems and limitations:
 
 - Chat restriction detection is keyword matching and can miss phrasings.
 - An unverifiable allergy blocks chat ordering until allergens are updated in the profile or the server restarts. It does not affect MCP or REST.
 - Evaluator users cannot place orders above ₹2,000, which may conflict with an evaluator flow that expects it.
-- Recipes, preference memory and Twilio are not built. State such as chat proposals, approvals and LLM history is in memory.
-- SQLite on one instance; no PostgreSQL or migrations.
+- Recipes are not built. Preference memory is opt-in and implemented; Twilio integration code exists but live delivery is unverified.
+- Order tracking is simulated, not live GPS. The frontend polls every 5 seconds; the backend SSE endpoint is available but is not currently used by the frontend.
+- Map tiles and Leaflet assets depend on external OpenStreetMap and unpkg services and an internet connection. The map pin is not reverse-geocoded into a postal address.
+- Existing orders without a saved customer-location snapshot cannot display a complete delivery route. New order snapshots are not retroactively changed when a profile address changes.
+- SQLite on one instance; no PostgreSQL or migrations. State such as chat proposals, approvals and LLM history is in memory.
 
 Pending verification: live Groq, live weather, live Twilio messages and calls, voice with a real microphone, Claude Desktop, Cursor and MCP Inspector connections, and the Docker build.
 
-Future work: streaming, group orders, preference memory, Twilio, PostgreSQL with migrations, deployment.
+Future work: recipes, frontend integration with the existing SSE stream, real delivery-provider/GPS integration if available, live verification of Groq/weather/Twilio, PostgreSQL with migrations, production deployment and broader automated browser coverage.
 
 ## AI usage and credits
 
