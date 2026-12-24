@@ -1,4 +1,5 @@
 """Twiggy Genie: commerce, guardrails, MCP (/mcp), rule-based Genie and web UI."""
+from dotenv import load_dotenv; load_dotenv()
 import notify,urllib.parse,difflib,asyncio,sys,json,os,re,time,math,secrets,hashlib,sqlite3,threading,pathlib
 from typing import Any
 from mcp.server.fastmcp import FastMCP,Context
@@ -50,11 +51,30 @@ def profile(diet='veg',allergens=(),city='Bengaluru',budget=None,lat=None,lng=No
     if budget is not None and not 0<float(budget)<1e6: raise ValueError('Invalid budget')
     return dict(diet=diet,allergens=al,city=city,budget=budget,lat=lat,lng=lng)
 def why_not(p,d):
-    ok={'veg':d.get('veg_type')=='veg','jain':d.get('veg_type')=='veg' and d.get('jain_friendly') is True,
-        'eggetarian':d.get('veg_type') in('veg','egg'),'nonveg':True}[p['diet']]
-    if not ok: return 'diet'
-    if p.get('hold'): return 'unverifiable allergen'
-    if p['allergens'] and (not isinstance(d.get('allergens'),list) or set(p['allergens'])&{norm(a) for a in d['allergens']}): return 'allergen'
+    ok={'veg':d.get('veg_type')=='veg',
+        'jain':d.get('veg_type')=='veg' and d.get('jain_friendly') is True,
+        'eggetarian':d.get('veg_type') in ('veg','egg'),
+        'nonveg':True}[p['diet']]
+    if not ok:
+        return 'diet'
+    if p.get('hold'):
+        return 'unverifiable allergen'
+
+    required=set(p.get('allergens') or [])
+    if required:
+        raw=d.get('allergens')
+        if not isinstance(raw,list) or not raw:
+            return 'unverifiable allergen'
+        if any(not isinstance(a,str) or not a.strip() for a in raw):
+            return 'unverifiable allergen'
+
+        labels={norm(a) for a in raw}
+        supported={'dairy','gluten','soy','peanut','tree_nut','egg','shellfish'}
+        if labels-supported:
+            return 'unverifiable allergen'
+        if required & labels:
+            return 'allergen'
+
 def eta(p,r,prep):
     lat,lng=p.get('lat'),p.get('lng')
     if lat is None:
@@ -190,6 +210,20 @@ class MenuOut(M): restaurant:RestaurantOut; dishes:list[DishOut]
 class CartOut(M): items:list[DishOut]; total:Num; restaurant:Optional[str]=None; restaurant_id:Optional[str]=None; subtotal:Optional[Num]=None; delivery_fee:Optional[Num]=None; tax:Optional[Num]=None; estimated_eta_minutes:Optional[int]=None
 class PreviewOut(CartOut): confirmation_id:str; expires_in_seconds:int; requires_high_value_confirmation:bool; note:str
 class OrderOut(M): order_id:str; status:str; order:dict
+
+class UsualOrderOut(M):
+    dish_id: str
+    dish: str
+    restaurant: str
+    orders: int
+
+class UsualOrdersOut(M):
+    enabled: bool
+    based_on_orders: int
+    cuisines: list[str]
+    restaurants: list[str]
+    spice: Optional[int] = None
+    usual: list[UsualOrderOut]
 Id=Annotated[str,Field(min_length=1,max_length=64,description='Identifier returned by an earlier tool call')]
 def me(ctx): 
     u=auth(ctx.request_context.request)
@@ -231,7 +265,7 @@ def track_order(ctx:Context,order_id:Id)->OrderOut:
     """Order status: PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED or CANCELLED."""
     return track(me(ctx)[0],order_id)
 @mcp.tool()
-def get_usual_orders(ctx:Context)->dict:
+def get_usual_orders(ctx:Context)->UsualOrdersOut:
     """Read-only suggestions from this user's non-cancelled order history. Requires preference memory to be enabled. Never adds items or places orders."""
     u, p = me(ctx)
     enabled = bool((p.get('memory') or {}).get('enabled'))

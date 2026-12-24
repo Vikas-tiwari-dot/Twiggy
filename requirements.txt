@@ -1,3 +1,5 @@
 mcp>=1.10,<2
 uvicorn
 httpx
+
+python-dotenv>=1.0,<2

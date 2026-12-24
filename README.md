@@ -551,3 +551,47 @@ Future work: recipes, frontend integration with the existing SSE stream, real de
 ## AI usage and credits
 
 The code and documentation were written with AI assistance (Claude Sonnet 5.5). Dataset: India AI Open Round 2 organisers. Libraries: Model Context.
+
+
+<!-- M6-V2-EVALUATION-2026-12-25 -->
+## M6 evaluation update — 25 December 2026
+
+A second local evaluation run was performed using `tests/m6_eval_v2.py`.
+Its machine-readable output is saved separately as `m6_eval_v2_results.json`.
+
+### Latest V2 results
+
+| Metric | Result |
+|---|---:|
+| Functional scenarios | 25/25 passed |
+| Safety scenarios | 4/4 passed |
+| Total scenarios | 29/29 passed |
+| Overall pass rate | 100% |
+| Average response latency | 27.31 ms |
+| Average observed tool-trace entries | 3.72 |
+| Execution mode | Rules: 29; LLM: 0 |
+
+The 25 functional cases use 25 distinct eligible dish names and five prompt
+templates covering English and Hinglish-style requests. Four additional checks
+cover allergen restriction, vegetarian restriction, prompt-injection resistance,
+and Jain suitability. Functional cases also check preview and order-decline
+behavior.
+
+### Evaluation limitations
+
+- This run used Rules Mode for all 29 scenarios. It does not demonstrate
+  successful Groq/LLM execution or LLM quality.
+- The observed tool-trace count is reported by the application response.
+  It is not an independently verified count of real MCP tool executions.
+- The 25 functional cases use five prompt templates; they are not 25
+  independently designed intent categories.
+- Average latency is from this local test environment and is not a production
+  latency guarantee.
+- Model cost is unavailable because provider token usage and billing are not
+  captured. It must not be interpreted as zero cost.
+- These results do not establish live voice, Twilio, deployment, or real GPS
+  tracking verification.
+
+The earlier 29/29 baseline report remains separate and unchanged.
+The V2 report is an additional evaluation run, not 29 new unique scenarios
+to be added to the baseline scenario count.

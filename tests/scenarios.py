@@ -58,6 +58,6 @@ async def main():
     iso=[not (await x('track_order',order_id=o['order_id']))[0],not (await x('cancel_order',order_id=o['order_id']))[0]]
     A.q('update user set texp=? where token=?',time.time()-1,__import__('hashlib').sha256(tk2.encode()).hexdigest()); exp=httpx.post(B+'/mcp',json={},headers={'Authorization':'Bearer '+tk2}).status_code
     tl=await C(tok(diet='veg',city='Mumbai'))('_tools'); typed=all(t_.outputSchema and t_.outputSchema.get('properties') and t_.inputSchema.get('properties') is not None for t_ in tl)
-    res['15_auth_isolation_schemas']=nt==401 and bt==401 and exp==401 and all(iso) and sorted(t_.name for t_ in tl)==sorted(['search_restaurants','get_menu','add_to_cart','view_cart','preview_order','place_order','track_order','cancel_order']) and typed
+    res['15_auth_isolation_schemas']=nt==401 and bt==401 and exp==401 and all(iso) and sorted(t_.name for t_ in tl)==sorted(['search_restaurants','get_menu','add_to_cart','view_cart','preview_order','place_order','track_order','get_usual_orders','cancel_order']) and typed
 asyncio.run(main())
 print(sum(res.values()),'/',len(res),'failed:',[k for k,v in res.items() if not v]); sys.exit(not all(res.values()))
