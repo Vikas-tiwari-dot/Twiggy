@@ -33,14 +33,15 @@ SCRIPT[:]=[429,[{'content':'after retry'}]]; res['groq_429_retry']=go('hi')['rep
 SCRIPT[:]=[500]; r=go('hi'); res['groq_500_graceful']='unavailable' in r['reply'] and len(c.get('/api/cart').json()['items'])==1
 SCRIPT[:]=[[{'tool_calls':[{'index':0,'id':'c4','function':{'name':'add_to_cart','arguments':'{bad json'}}]}],[{'content':'sorry'}]]; r=go('x'); res['bad_tool_args']=r['tools'][0]['ok'] is False and r['reply']=='sorry'
 # twilio
-os.environ.pop('TWILIO_ACCOUNT_SID'); res['twilio_unconfigured']=notify.send(1,{},'sms','x','k')['reason'].startswith('Twilio is not'); os.environ['TWILIO_ACCOUNT_SID']='ACtest'
+runid=secrets.token_hex(6)
+os.environ.pop('TWILIO_ACCOUNT_SID'); res['twilio_unconfigured']=notify.send(1,{},'sms','x',runid+':k')['reason'].startswith('Twilio is not'); os.environ['TWILIO_ACCOUNT_SID']='ACtest'
 P={'notify':{'phone':'+919876543210','sms':True,'whatsapp':False,'voice':False}}; uid=A.q('select max(id) from user')[0][0]
-res['not_opted_in']=notify.send(uid,{},'sms','x','k2')['reason']=='not opted in' and notify.send(uid,P,'whatsapp','x','k2')['reason']=='not opted in' and not TW
-r=notify.send(uid,P,'sms','hello','k3'); res['sms_accepted_not_delivered']=r['sent'] and 'not yet confirmed' in r['status'] and TW[-1][0]['To']=='+919876543210' and TW[-1][0]['From']=='+15550001111' and TW[-1][1]=='Basic '
-TWSTATUS[:]=[500,500]; r=notify.send(uid,P,'sms','hello','k4'); res['retry_then_ok']=r['sent'] and len(TW)==4
-n=len(TW); res['duplicate_blocked']=notify.send(uid,P,'sms','hello','k4')['reason']=='duplicate' and len(TW)==n
-TWSTATUS[:]=[400]; r=notify.send(uid,P,'sms','hello','k5'); res['failure_recorded']=not r['sent'] and A.q("select status from notif where k='k5:sms'")[0][0]=='failed'
-P['notify']['whatsapp']=True; notify.send(uid,P,'whatsapp','hi','k6'); res['whatsapp_prefix']=TW[-1][0]['To']=='whatsapp:+919876543210'
+res['not_opted_in']=notify.send(uid,{},'sms','x',runid+':k2')['reason']=='not opted in' and notify.send(uid,P,'whatsapp','x',runid+':k2')['reason']=='not opted in' and not TW
+r=notify.send(uid,P,'sms','hello',runid+':k3'); res['sms_accepted_not_delivered']=r['sent'] and 'not yet confirmed' in r['status'] and TW[-1][0]['To']=='+919876543210' and TW[-1][0]['From']=='+15550001111' and TW[-1][1]=='Basic '
+TWSTATUS[:]=[500,500]; r=notify.send(uid,P,'sms','hello',runid+':k4'); res['retry_then_ok']=r['sent'] and len(TW)==4
+n=len(TW); res['duplicate_blocked']=notify.send(uid,P,'sms','hello',runid+':k4')['reason']=='duplicate' and len(TW)==n
+TWSTATUS[:]=[400]; r=notify.send(uid,P,'sms','hello',runid+':k5'); res['failure_recorded']=not r['sent'] and A.q('select status from notif where k=?',runid+':k5:sms')[0][0]=='failed'
+P['notify']['whatsapp']=True; notify.send(uid,P,'whatsapp','hi',runid+':k6'); res['whatsapp_prefix']=TW[-1][0]['To']=='whatsapp:+919876543210'
 params={'MessageSid':'SMtest1','MessageStatus':'delivered'}; d_='https://example.test/webhooks/twilio/status'+''.join(k+v for k,v in sorted(params.items())); sig=base64.b64encode(hmac.new(b'secret',d_.encode(),hashlib.sha1).digest()).decode()
 res['signature']=notify.valid_sig('/webhooks/twilio/status',params,sig) and not notify.valid_sig('/webhooks/twilio/status',params,'bad') and not notify.valid_sig('/webhooks/twilio/status',dict(params,MessageStatus='failed'),sig)
 res['webhook_rejects_unsigned']=c.post('/webhooks/twilio/status',content='MessageSid=x').status_code==403
@@ -61,4 +62,28 @@ res['weather_bad_value']=(setattr(httpx,'get',lambda *a,**k:type('X',(),{'raise_
 # images
 im=c.get('/api/images'); I=json.load(open(pathlib.Path(__file__).parent.parent/'data/images.json')); dd=c.get('/api/dishes').json()[0]
 res['images_endpoint']=im.status_code==200 and im.json()=={} and dd['image_key'] in I['dishes'] and c.get('/api/restaurants').json()[0]['image_key'] in I['restaurants'] and 'restaurant-placeholder' in I['restaurants']
+
+# LLM preview -> authenticated chat confirmation -> exactly one order
+c3=httpx.Client(base_url=B)
+t3=c3.post('/api/signup',json=dict(email=secrets.token_hex(4)+'@x.in',password='password1',diet='nonveg',city='Mumbai')).json()['token']
+c3.headers['Authorization'] = 'Bearer ' + t3
+uid3=A.q('select id from user where token=?',hashlib.sha256(t3.encode()).hexdigest())[0][0]
+p3=json.loads(A.q('select j from user where id=?',uid3)[0][0])
+d3=c3.get('/api/dishes').json()[0]['id']
+SCRIPT[:]=[[{'content':'Adding'}]+call(0,'add_to_cart',json.dumps({'dish_id':d3}),'c5'),call(0,'preview_order','{}','c6'),[{'content':'Preview ready. Reply yes.'}]]
+first=asyncio.run(A.chat_core(uid3,p3,'order this',t3))
+second=asyncio.run(A.chat_core(uid3,p3,'yes',t3))
+third=asyncio.run(A.chat_core(uid3,p3,'yes',t3))
+placed=A.q('select id from ord where uid=?',uid3)
+res['llm_preview_chat_yes_once']=(
+    first.get('mode')=='llm'
+    and first.get('preview',{}).get('confirmation_id') is not None
+    and [x['tool'] for x in first.get('tools',[])]==['add_to_cart','preview_order']
+    and second.get('mode')=='rules'
+    and bool(second.get('order',{}).get('order_id'))
+    and len(placed)==1
+    and 'Nothing is waiting' in third.get('reply','')
+    and len(A.q('select id from ord where uid=?',uid3))==1
+)
+
 print(sum(res.values()),'/',len(res),'failed:',[k for k,v in res.items() if not v]); sys.exit(not all(res.values()))

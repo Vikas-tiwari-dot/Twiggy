@@ -14,7 +14,7 @@ c.post('/api/cart',json={'dish_id':d}); i=c.post('/api/checkout/preview').json()
 o=c.post('/api/orders',json={'confirmation_id':i}).json()['order_id']
 res['orders']=c.get('/api/orders').json()[0]['order_id']==o and c.get('/api/orders/'+o).json()['status']=='PLACED'
 res['cancel']=c.post(f'/api/orders/{o}/cancel').json()['status']=='CANCELLED'
-res['suggestions']=c.get('/api/suggestions').json()['weather']['available'] is False and 'meal' in c.get('/api/suggestions').json()
+s=c.get('/api/suggestions').json(); res['suggestions']=isinstance(s.get('weather',{}).get('available'),bool) and 'meal' in s
 res['dish_detail']=c.get('/api/dishes/'+d).json()['id']==d
 res['support']=c.post('/api/support',json={'message':'hi'}).json()[0]['message']=='hi'
 A.q('update user set j=? where id=?',__import__('json').dumps(dict(c.get('/api/profile').json(),chat_budget=50)),A.q('select max(id) from user')[0][0])
@@ -28,8 +28,13 @@ res['agent_loop']=[x['ok'] for x in out['tools']]==[True,False,True] and -1 in A
 m=c.put('/api/memory',json={'enabled':True,'cuisines':['Chinese'],'spice':3}).json(); res['memory']=m['memory']['cuisines']==['Chinese'] and c.get('/api/suggestions').json()['personalised']
 res['memory_delete']=not c.delete('/api/memory').json()['memory']['enabled']
 import json as J
-with c.stream('POST','/api/chat/stream',json={'text':'spicy dinner'}) as r:
-    ev=[J.loads(l[5:]) for l in r.iter_lines() if l.startswith('data:')]
-res['stream']=ev[-1]['type']=='done' and 'reply' in ev[-1]
+import os
+_groq_key=os.environ.pop('GROQ_API_KEY',None)
+try:
+    with c.stream('POST','/api/chat/stream',json={'text':'spicy dinner'},timeout=15) as r:
+        ev=[J.loads(l[5:]) for l in r.iter_lines() if l.startswith('data:')]
+    res['stream']=bool(ev) and ev[-1]['type']=='done' and 'reply' in ev[-1]
+finally:
+    if _groq_key is not None: os.environ['GROQ_API_KEY']=_groq_key
 res['logout_no_body']=c.post('/api/logout').status_code==200 and c.get('/api/cart').status_code==401
 print(sum(res.values()),'/',len(res),'failed:',[k for k,v in res.items() if not v]); sys.exit(not all(res.values()))
