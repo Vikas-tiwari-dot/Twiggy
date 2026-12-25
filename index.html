@@ -264,7 +264,7 @@ const center=cities[profile.city]||[20.5937,78.9629];
 v.innerHTML=`<h1>Delivery Addresses</h1>
 ${a.map(x=>`<div class=box style="margin:6px 0">
 <div class=row>
-<span><b>${E(x.label)}</b> <span class=m>${Number(x.lat).toFixed(6)}, ${Number(x.lng).toFixed(6)}</span></span>
+<span><b>${E(x.label)}${profile.lat!=null&&profile.lng!=null&&Math.abs(Number(profile.lat)-Number(x.lat))<1e-7&&Math.abs(Number(profile.lng)-Number(x.lng))<1e-7?' · Default':''}</b> <span class=m>${Number(x.lat).toFixed(6)}, ${Number(x.lng).toFixed(6)}</span></span>
 <button class=ghost data-del="${x.id}">Delete</button>
 </div></div>`).join('')||empty('No saved addresses.')}
 <h3>Add delivery address</h3>

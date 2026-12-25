@@ -13,6 +13,7 @@ def q(s,*a):
     with LOCK: return db.execute(s,a).fetchall()
 q('create table if not exists ticket(id integer primary key,uid,msg,at)')
 for t in ['grp(id primary key,owner,rid,city,budget,exp,status,oid)','gmem(gid,uid,idx,primary key(gid,uid))','gitem(gid,uid,did,qty,primary key(gid,uid,did))']: q('create table if not exists '+t)
+q('create table if not exists approvals(confirmation_id text primary key,uid integer,hash text,total real,exp real,used integer not null default 0)')
 import logging
 log=logging.getLogger('twiggy'); logging.basicConfig(level=os.getenv('LOG_LEVEL','INFO'),format='%(message)s')
 def ev(name,**k): log.info(json.dumps(dict(event=name,t=round(time.time(),2),**k)))
@@ -31,7 +32,7 @@ load()
 q('create table if not exists ticket(id integer primary key,uid,msg,at)')
 try: q('alter table user add column texp real')
 except sqlite3.OperationalError: pass
-TTL=7*86400; APPROVED=set()
+TTL=7*86400
 def rest(i):
     r=q('select j from rest where id=?',i)
     if not r: raise ValueError('Unknown restaurant')
@@ -150,33 +151,92 @@ def tracking_snapshot(p,c):
         'source':'simulated'
     }
 
+def _confirmation_snapshot(uid,p,h):
+    if h.startswith('G:'):
+        parts=h.split(':',2)
+        if len(parts)!=3: raise ValueError('Invalid group confirmation')
+        gid=parts[1]
+        g=gowner(gid,uid)
+        if g['status']!='closed': raise ValueError('Group must be previewed again')
+        _,c=gcheck(gid)
+        expected='G:'+gid+':'+hashlib.sha256(json.dumps([[d['id'],d['qty'],d['by']] for d in c['items']]).encode()).hexdigest()
+        if expected!=h: raise ValueError('Group cart changed; preview again')
+        return c
+    c=cart(uid,p)
+    validate(p,c)
+    if digest(p,c)!=h: raise ValueError('Cart or profile changed; preview again')
+    return c
+
+def _approval_is_valid(uid,cid,h,total,exp):
+    a=q('select hash,total,exp,used from approvals where confirmation_id=? and uid=?',cid,uid)
+    return bool(a and a[0][3]==0 and a[0][0]==h
+                and float(a[0][1])==float(total)
+                and float(a[0][2])==float(exp)
+                and float(a[0][2])>time.time())
+
 def place(uid,p,confirmation_id):
+    oid=None
     with LOCK:
-        x=q('select hash,total,exp,used from conf where id=? and uid=?',confirmation_id,uid)
-        if not x or x[0][3] or x[0][2]<time.time(): raise ValueError('Invalid, expired or used confirmation ID')
-        c=cart(uid,p); validate(p,c)
-        if digest(p,c)!=x[0][0]: raise ValueError('Cart or profile changed; preview again')
-        if c['total']>2000 and confirmation_id not in APPROVED: raise ValueError('Above ₹2000 needs human approval: the account holder must POST /api/approve with their password')
-        c['tracking']=tracking_snapshot(p,c)
-        oid='O'+secrets.token_hex(6)
         db.execute('begin immediate')
         try:
-            q('update conf set used=1 where uid=?',uid)
-            q('insert into ord values(?,?,?,?,0)',oid,uid,json.dumps(c),time.time()); q('delete from cart where uid=?',uid)
+            x=q('select hash,total,exp,used from conf where id=? and uid=?',confirmation_id,uid)
+            if not x or x[0][3] or x[0][2]<time.time():
+                raise ValueError('Invalid, expired or used confirmation ID')
+            h,total,exp,used=x[0]
+            c=_confirmation_snapshot(uid,p,h)
+            if float(c['total'])!=float(total):
+                raise ValueError('Order total changed; preview again')
+            if c['total']>2000 and not _approval_is_valid(uid,confirmation_id,h,total,exp):
+                raise ValueError('Above ₹2000 needs password approval for this exact checkout')
+            c['tracking']=tracking_snapshot(p,c)
+            oid='O'+secrets.token_hex(6)
+            cur=db.execute('update conf set used=1 where id=? and uid=? and used=0 and exp>?',(confirmation_id,uid,time.time()))
+            if cur.rowcount!=1:
+                raise ValueError('Confirmation was already used or expired')
+            if c['total']>2000:
+                cur=db.execute('update approvals set used=1 where confirmation_id=? and uid=? and used=0',(confirmation_id,uid))
+                if cur.rowcount!=1:
+                    raise ValueError('High-value approval is no longer valid')
+            q('insert into ord values(?,?,?,?,0)',oid,uid,json.dumps(c),time.time())
+            q('delete from cart where uid=?',uid)
             db.execute('commit')
-        except Exception: db.execute('rollback'); raise
-        notify.on_order(uid,oid,'PLACED'); return track(uid,oid)
+        except Exception:
+            db.execute('rollback')
+            raise
+    notify.on_order(uid,oid,'PLACED')
+    result=track(uid,oid)
+    ev('order_placed',user=uid,order=oid,total=result['order']['total'])
+    return result
+
 def approve(uid,confirmation_id,password):
     limit(('approve',uid),10)
-    pw=q('select pw from user where id=?',uid)[0][0]
-    if not pw or not secrets.compare_digest(hashpw(password,pw.split(':')[0]),pw): raise ValueError('Password approval failed')
-    if not q('select 1 from conf where id=? and uid=? and used=0 and exp>?',confirmation_id,uid,time.time()): ev('approve_failed',user=uid); raise ValueError('Invalid or expired confirmation ID')
-    APPROVED.add(confirmation_id); return {'approved':True}
-_place=place
-def place(uid,p,confirmation_id):
-    try: o=_place(uid,p,confirmation_id)
-    except ValueError as e: ev('order_rejected',user=uid,reason=str(e)[:120]); raise
-    ev('order_placed',user=uid,order=o['order_id'],total=o['order']['total']); return o
+    with LOCK:
+        db.execute('begin immediate')
+        try:
+            row=q('select pw,j from user where id=?',uid)
+            if not row: raise ValueError('Account not found')
+            stored,pj=row[0]
+            if not stored or not secrets.compare_digest(hashpw(password,stored.split(':')[0]),stored):
+                raise ValueError('Password approval failed')
+            x=q('select hash,total,exp,used from conf where id=? and uid=?',confirmation_id,uid)
+            if not x or x[0][3] or x[0][2]<time.time():
+                ev('approve_failed',user=uid)
+                raise ValueError('Invalid or expired confirmation ID')
+            h,total,exp,used=x[0]
+            p=json.loads(pj)
+            c=_confirmation_snapshot(uid,p,h)
+            if float(c['total'])!=float(total):
+                raise ValueError('Order total changed; preview again')
+            if float(total)<=2000:
+                raise ValueError('Password approval is only required above ₹2000')
+            q('insert or replace into approvals(confirmation_id,uid,hash,total,exp,used) values(?,?,?,?,?,0)',
+              confirmation_id,uid,h,total,exp)
+            db.execute('commit')
+        except Exception:
+            db.execute('rollback')
+            raise
+    return {'approved':True,'confirmation_id':confirmation_id}
+
 def track(uid,order_id):
     x=q('select j,at,cancelled from ord where id=? and uid=?',order_id,uid)
     if not x: raise ValueError('Order not found')
@@ -475,7 +535,7 @@ async def chat_core(u,p,text,token,emit=None,voice=False):
     g=gate(u,p,text)
     if g:
         if 'saved' not in g: return g
-        text=g['saved']; gate(u,p,text)
+        text=g['saved']
     import agent
     return await agent.run(sys.modules[__name__],u,p,text,token,emit=emit)
 @api('/api/chat')
@@ -523,7 +583,12 @@ def deladdress(u,p,b):
     gone=[x for x in p.get('addresses',[]) if x['id']==b['id']]
     if not gone: raise ValueError('Address not found')
     p['addresses'].remove(gone[0])
-    if p.get('lat')==gone[0]['lat']: p.update(lat=None,lng=None)
+    if p.get('lat')==gone[0]['lat'] and p.get('lng')==gone[0]['lng']:
+        if p.get('addresses'):
+            fallback=p['addresses'][0]
+            p.update(lat=fallback['lat'],lng=fallback['lng'])
+        else:
+            p.update(lat=None,lng=None)
     saveprofile(u,p); return p['addresses']
 @api('/api/favourites',['GET'])
 def favs(u,p,b): return p.get('favourites',[])
@@ -865,25 +930,48 @@ def gpreview(u,p,b):
         return dict(gview(b['id'],u),confirmation_id=cid,expires_in_seconds=300,requires_approval=c['total']>2000)
 @api('/api/groups/{id}/place')
 def gplace(u,p,b):
+    cid=str(b['confirmation_id'])
+    oid=None
     with LOCK:
-        g=gowner(b['id'],u)
-        if g['status']!='closed': raise ValueError('Preview the group order first, or it was already placed')
-        cid=str(b['confirmation_id']); x=q('select hash,exp,used from conf where id=? and uid=?',cid,u)
-        if not x or x[0][2] or x[0][1]<time.time() or not x[0][0].startswith('G:'+b['id']+':'): raise ValueError('Invalid, expired or used confirmation ID')
-        g,c=gcheck(b['id'])
-        if x[0][0].split(':',2)[2]!=hashlib.sha256(json.dumps([[d['id'],d['qty'],d['by']] for d in c['items']]).encode()).hexdigest(): raise ValueError('The group cart changed; preview again')
-        if c['total']>2000 and cid not in APPROVED: raise ValueError('Above ₹2000 needs the organizer password approval (POST /api/approve)')
-        oid='O'+secrets.token_hex(6); db.execute('begin immediate')
+        db.execute('begin immediate')
         try:
-            q('update conf set used=1 where id=?',cid); q('insert into ord values(?,?,?,?,0)',oid,u,json.dumps(c),time.time()); q('update grp set status=?,oid=? where id=?','placed',oid,b['id']); db.execute('commit')
-        except Exception: db.execute('rollback'); raise
-        return track(u,oid)
+            g=gowner(b['id'],u)
+            if g['status']!='closed':
+                raise ValueError('Preview the group order first, or it was already placed')
+            x=q('select hash,total,exp,used from conf where id=? and uid=?',cid,u)
+            if not x or x[0][3] or x[0][2]<time.time() or not x[0][0].startswith('G:'+b['id']+':'):
+                raise ValueError('Invalid, expired or used confirmation ID')
+            h,total,exp,used=x[0]
+            _,c=gcheck(b['id'])
+            expected='G:'+b['id']+':'+hashlib.sha256(json.dumps([[d['id'],d['qty'],d['by']] for d in c['items']]).encode()).hexdigest()
+            if h!=expected or float(c['total'])!=float(total):
+                raise ValueError('The group cart changed; preview again')
+            if c['total']>2000 and not _approval_is_valid(u,cid,h,total,exp):
+                raise ValueError('Above ₹2000 needs organizer password approval for this exact group checkout')
+            oid='O'+secrets.token_hex(6)
+            cur=db.execute('update conf set used=1 where id=? and uid=? and used=0 and exp>?',(cid,u,time.time()))
+            if cur.rowcount!=1:
+                raise ValueError('Confirmation was already used or expired')
+            if c['total']>2000:
+                cur=db.execute('update approvals set used=1 where confirmation_id=? and uid=? and used=0',(cid,u))
+                if cur.rowcount!=1:
+                    raise ValueError('High-value approval is no longer valid')
+            q('insert into ord values(?,?,?,?,0)',oid,u,json.dumps(c),time.time())
+            cur=db.execute("update grp set status=?,oid=? where id=? and status='closed'",('placed',oid,b['id']))
+            if cur.rowcount!=1:
+                raise ValueError('Group was changed; preview again')
+            db.execute('commit')
+        except Exception:
+            db.execute('rollback')
+            raise
+    return track(u,oid)
+
 @mcp.custom_route('/',methods=['GET'])
 async def index(r): return FileResponse(ROOT/'index.html')
 @mcp.custom_route('/health',methods=['GET'])
 async def health(r): return JSONResponse({'ok':True,'restaurants':q('select count(*) from rest')[0][0],'dishes':q('select count(*) from dish')[0][0]})
 inner=mcp.streamable_http_app()
-SEC=[(b'x-content-type-options',b'nosniff'),(b'x-frame-options',b'DENY'),(b'referrer-policy',b'strict-origin-when-cross-origin'),(b'content-security-policy',b"default-src 'self'; style-src 'self' 'unsafe-inline' https://unpkg.com; script-src 'self' 'unsafe-inline' https://unpkg.com; connect-src 'self'; img-src 'self' data: https:")]
+SEC=[(b'x-content-type-options',b'nosniff'),(b'x-frame-options',b'DENY'),(b'referrer-policy',b'strict-origin-when-cross-origin'),(b'content-security-policy',b"default-src 'self'; style-src 'self' 'unsafe-inline' https://unpkg.com; script-src 'self' 'unsafe-inline' https://unpkg.com; connect-src 'self' https://unpkg.com; img-src 'self' data: https:")]
 async def app(scope,receive,send):
     if scope['type']!='http': return await inner(scope,receive,send)
     h=dict(scope['headers']); o=h.get(b'origin',b'').decode(); cors=[(b'access-control-allow-origin',o.encode()),(b'vary',b'Origin')] if o and o in CORS else []
