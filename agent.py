@@ -1,5 +1,5 @@
 """LLM agent. It acts only through the MCP server; place_order is withheld so only the user's "yes" can place."""
-import os,json,asyncio,httpx
+import os,json,asyncio,httpx,traceback
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 HISTORY={}
@@ -7,8 +7,26 @@ SYSTEM = """You are Genie, a food ordering assistant.
 Reply in the user's language: English, Hindi or Hinglish.
 The supplied user profile is authoritative. Never ask again for city, diet,
 allergens or budget when those values are already provided.
+Dietary preferences such as veg, vegetarian, nonveg, Jain and eggetarian
+are NOT cuisines. Never pass these values as the cuisine argument.
+The user's diet and allergens are already enforced by the server profile.
+Use cuisine only for actual cuisine types such as South Indian, North Indian,
+Chinese, Italian or Street Food. If no cuisine is specified, omit cuisine.
+For broad restaurant discovery, omit both cuisine and query.
+Use cuisine only when the user explicitly requests a cuisine type.
+Use query only for a specific dish name or dish keyword.
+Never put diet words such as veg, vegetarian, nonveg or Jain in query.
+Never invent a cuisine or change search filters to guess what the user wants.
+If a broad search returns no restaurants, report that result honestly.
+
+
 For food discovery or recommendations, use search_restaurants first.
-For suitable returned restaurants, call get_menu and inspect its actual dishes.
+After search_restaurants, the server automatically fetches menus
+for up to three returned restaurants and includes them as verified_menus.
+Only recommend dishes from successful verified_menus entries.
+Never recommend dishes from a restaurant whose menu lookup failed or is absent.
+Restaurant search results alone do not verify any dish.
+Do not call get_menu again for restaurants already included in verified_menus.
 Recommend only dishes present in successful tool results. Never invent dishes,
 prices, availability, ratings or allergen claims.
 The server enforces the user's diet and allergen restrictions. Never bypass them.
@@ -39,8 +57,36 @@ async def groq(msgs,tools,emit=None,profile_context=None):
         text='';calls={}
         async with httpx.AsyncClient(timeout=httpx.Timeout(30,read=45)) as c:
             async with c.stream('POST',base+'/chat/completions',headers={'Authorization':'Bearer '+os.environ['GROQ_API_KEY']},json=body) as r:
-                if r.status_code==429 and attempt==0: await asyncio.sleep(min(float(r.headers.get('retry-after') or 1),5)); continue
-                if r.status_code>=400: raise RuntimeError(f'model API error {r.status_code}')
+                if r.status_code == 429:
+                    raw = await r.aread()
+                    try:
+                        payload = json.loads(raw)
+                        detail = payload.get('error', {}).get('message', str(payload))
+                        code = payload.get('error', {}).get('code', '')
+                    except Exception:
+                        detail = raw.decode('utf-8', errors='replace')[:500]
+                        code = ''
+
+                    detail = str(detail)[:500]
+                    print(f"GROQ_429 code={code!r} detail={detail!r} retry_after={r.headers.get('retry-after')!r}")
+
+                    permanent = any(x in (str(code) + " " + detail).lower()
+                                    for x in ("daily", "per day", "quota", "tokens per day"))
+
+                    if attempt == 0 and not permanent:
+                        try:
+                            delay = float(r.headers.get('retry-after', '2'))
+                        except ValueError:
+                            delay = 2
+                        if 0 <= delay <= 10:
+                            await asyncio.sleep(delay)
+                            continue
+
+                    raise RuntimeError(f"Groq rate limit 429: {detail}")
+
+                if r.status_code >= 400:
+                    raw = await r.aread()
+                    raise RuntimeError(f"model API error {r.status_code}: {raw.decode('utf-8', errors='replace')[:300]}")
                 async for line in r.aiter_lines():
                     if not line.startswith('data:'): continue
                     d=line[5:].strip()
@@ -85,6 +131,54 @@ async def run(A,uid,p,text,token,llm=None,emit=None):
                         await ev({'type':'tool','name':c['name'],'input':c['input'],'status':'running'})
                         if c['name'] in allowed and '_invalid' not in c['input']:
                             x=await s.call_tool(c['name'],c['input']); bad=x.isError; body=x.content[0].text
+                            if not bad and c['name'] == 'search_restaurants':
+                                try:
+                                    search_data = json.loads(body)
+                                    verified_menus = []
+                                    restaurants = search_data.get('restaurants', [])[:3]
+                                    search_data['restaurants'] = restaurants
+                                    for restaurant in restaurants:
+                                        rid = restaurant.get('id')
+                                        if not rid:
+                                            continue
+                                        await ev({'type':'tool','name':'get_menu','input':{'restaurant_id':rid},'status':'running'})
+                                        try:
+                                            mx = await s.call_tool('get_menu', {'restaurant_id':rid})
+                                            menu_bad = mx.isError
+                                            menu_body = mx.content[0].text
+                                        except Exception:
+                                            menu_bad, menu_body = True, ''
+                                        trace.append(dict(tool='get_menu',input={'restaurant_id':rid},ok=not menu_bad))
+                                        await ev({'type':'tool_result','name':'get_menu','ok':not menu_bad,'summary':menu_body[:160] if not menu_bad else 'Menu lookup failed'})
+                                        if not menu_bad:
+                                            try:
+                                                menu_data = json.loads(menu_body)
+                                                dishes = menu_data.get('dishes', [])
+                                                query = str(c['input'].get('query') or '').strip()
+
+                                                if query:
+                                                    q = query.casefold()
+                                                    dishes = [
+                                                        d for d in dishes
+                                                        if q in str(d.get('name', '')).casefold()
+                                                    ]
+                                                else:
+                                                    dishes = sorted(
+                                                        dishes,
+                                                        key=lambda d: (
+                                                            -float(d.get('rating') or 0),
+                                                            float(d.get('price') or 0)
+                                                        )
+                                                    )[:8]
+
+                                                menu_data['dishes'] = dishes
+                                                verified_menus.append(menu_data)
+                                            except (ValueError, TypeError):
+                                                pass
+                                    search_data['verified_menus'] = verified_menus
+                                    body = json.dumps(search_data, ensure_ascii=False)
+                                except (ValueError, TypeError):
+                                    pass
                         else: bad,body=True,'Unknown tool or invalid arguments'
                         trace.append(dict(tool=c['name'],input=c['input'],ok=not bad))
                         summary = 'Order preview ready; confirmation required.' if c['name']=='preview_order' and not bad else body[:160]
@@ -99,6 +193,7 @@ async def run(A,uid,p,text,token,llm=None,emit=None):
                     msgs.append({'role':'user','content':results})
         reply=' '.join(b['text'] for b in out['content'] if b['type']=='text') or 'I could not finish that. Please try again.'
     except Exception as e:
+        traceback.print_exc()
         return dict(reply='The AI model is unavailable right now. Nothing was ordered.',tools=trace,mode='llm',error=type(e).__name__)
     HISTORY[uid]=HISTORY.get(uid,[])+[{'role':'user','content':text},{'role':'assistant','content':reply}]
     result=dict(reply=reply,tools=trace,mode='llm')
