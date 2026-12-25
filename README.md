@@ -2,9 +2,9 @@
 
 Order food through a chat assistant or any MCP client, with diet, allergy, budget and confirmation rules enforced by the server.
 
-Built for India AI Open, Round 2, AI Engineer (Build). This README describes the repository state as of 25 December 2026, including the delivery-address map picker and order-tracking implementation.
+Built for India AI Open, Round 2, AI Engineer (Build). This README describes the repository state after commit `833084c` (25 December 2026), including the refreshed dashboard, delivery-address map picker and order-tracking implementation.
 
-**Status: working backend, MCP server and multi-page web app, tested locally. Group ordering, opt-in preference memory, delivery-address map selection and simulated order tracking are implemented. Authentication UI has been redesigned with login, three-step signup, remember-me and logout flows; the redesigned auth flow still needs dedicated browser verification. A live Groq chat response has been observed, but the complete live verified-menu recommendation flow is not yet independently validated. Weather and Twilio integrations remain unverified. The project is not deployed.**
+**Status: working backend, MCP server and multi-page web app with local tests. The dashboard has a refreshed layout with a Genie search hero, profile-related stats, cuisine shortcuts, personalised suggestions, quick links, popular restaurants and recent orders. The dashboard redesign is committed as `833084c`; its post-redesign browser verification is pending. Group ordering, opt-in preference memory, delivery-address map selection and simulated order tracking are implemented. Authentication includes login, three-step signup, remember-me and logout; the redesigned auth flow still needs dedicated browser verification. A live Groq chat response has been observed, but the complete live verified-menu recommendation flow is not independently validated. Weather and Twilio integrations remain unverified. The project is not deployed.**
 
 Status key: ✅ implemented and checked locally · 🟡 partial or unverified · ❌ not implemented
 
@@ -13,6 +13,7 @@ Status key: ✅ implemented and checked locally · 🟡 partial or unverified ·
 - [Overview](#overview)
 - [Feature status](#feature-status)
 - [Features in detail](#features-in-detail)
+- [Dashboard UI](#dashboard-ui)
 - [Delivery map and order tracking](#delivery-map-and-order-tracking)
 - [Voice and Twilio](#voice-and-twilio)
 - [Architecture](#architecture)
@@ -54,7 +55,7 @@ The flow is: search, add to cart, preview (which issues a short-lived confirmati
 | Genie, LLM agent | 🟡 | Groq free tier only (token streaming), always through `/mcp`; `place_order` is never given to the model. Tested against a local stub only. **Live Groq verification pending** |
 | Hindi and Hinglish | 🟡 | Rules mode: dish names (spelling variants, Devanagari for common words), quantities, add/remove/replace, budget, time, spice, restrictions with consent, tracking, cancel, address. 35 scripted cases pass; I wrote both cases and fixes, so it is not a held-out test. LLM mode unverified |
 | Tool traces | 🟡 | Real tool calls in LLM mode; fixed labels in rules mode |
-| Web interface | ✅ | Dashboard, Genie, Explore, dishes, restaurants, favourites, cart, checkout, orders and tracking, bills, notifications, support, profile, diet and allergens, addresses, settings, login and signup. Browser smoke test passed |
+| Web interface | ✅ | Dashboard, Genie, Explore, dishes, restaurants, favourites, cart, checkout, orders and tracking, bills, notifications, support, profile, diet and allergens, addresses, settings, login and signup. Core browser smoke test passed; redesigned dashboard and auth flow need fresh browser verification |
 | Bills, notifications, support | 🟡 | Bills show checkout totals (no online payment). Notifications are in-app order statuses only. Support stores messages with no replies |
 | Streaming | 🟡 | `/api/chat/stream`: tool events always; token-by-token text with Groq (tested on a stub). Rules mode sends the final reply only |
 | Voice input and read-aloud | 🟡 | Browser speech APIs; implemented, not verified with a real microphone or in Hindi |
@@ -64,10 +65,24 @@ The flow is: search, add to cart, preview (which issues a short-lived confirmati
 | Order tracking map | ✅ | Restaurant and saved delivery coordinates, simulated rider marker, map endpoint and authenticated SSE endpoint; frontend status refreshes every 5 seconds. Not live GPS |
 | Twilio SMS, WhatsApp, calls | 🟡 | Opt-in, retries, duplicate guard, signed webhooks, STOP handling; tested on a local stub. **Live delivery verification pending** |
 | Food images | ✅ | Central `data/images.json`, fallbacks; no real photos supplied |
-| Recipes | ❌ | Not built |
 | PostgreSQL, Vercel | ❌ | Not built; see Deployment |
 
 ## Features in detail
+
+### Dashboard UI
+
+The dashboard is the app's home page and provides shortcuts into the main food-ordering workflows.
+
+- **Genie search:** enter a natural-language food request and continue in Genie AI.
+- **Profile context:** shows the greeting, delivery-city/address context and dietary preference information.
+- **Quick stats:** displays account-related counts such as orders, saved addresses and available restaurants.
+- **Cuisine shortcuts:** opens food discovery filtered by cuisine.
+- **Made for your mood:** renders contextual dish suggestions from the existing suggestions API.
+- **Your shortcuts:** links to group ordering, preference memory and favourites.
+- **Popular near you:** highlights open, highly rated restaurants.
+- **Recent orders:** links to recent order details and order history.
+
+The dashboard uses the existing backend APIs and page routes; this UI refresh does not change checkout or order-confirmation rules. The redesign is committed in `833084c`. A fresh browser verification of the redesigned dashboard is still pending.
 
 ### Accounts and profile
 - **Use:** `POST /api/signup` or `/api/login` returns a Bearer token. `PUT /api/profile` changes `diet`, `allergens`, `city`, `budget` (null clears it, and also clears a chat budget) or `name`.
@@ -467,7 +482,6 @@ Open the app, then use the top navigation.
 | Favourites, bills, notifications, support | Their pages |
 | Group order | Dashboard or Settings → Group order → create, copy the link, friends open it and press Join, everyone adds items, the organizer presses Preview and lock, then Place |
 | Preference memory | Settings → Preference memory |
-| Recipes | Not available |
 
 Newly detected allergies or diets in chat are saved only after you answer Yes. Evaluator-token users can use the API but cannot log in on the page.
 
@@ -538,7 +552,7 @@ Known problems and limitations:
 - Chat restriction detection is keyword matching and can miss phrasings.
 - An unverifiable allergy blocks chat ordering until allergens are updated in the profile or the server restarts. It does not affect MCP or REST.
 - Evaluator users cannot place orders above ₹2,000, which may conflict with an evaluator flow that expects it.
-- Recipes are not built. Preference memory is opt-in and implemented; Twilio integration code exists but live delivery is unverified.
+Preference memory is opt-in and implemented; Twilio integration code exists but live delivery is unverified.
 - Order tracking is simulated, not live GPS. The frontend polls every 5 seconds; the backend SSE endpoint is available but is not currently used by the frontend.
 - Map tiles and Leaflet assets depend on external OpenStreetMap and unpkg services and an internet connection. The map pin is not reverse-geocoded into a postal address.
 - Existing orders without a saved customer-location snapshot cannot display a complete delivery route. New order snapshots are not retroactively changed when a profile address changes.
@@ -546,7 +560,7 @@ Known problems and limitations:
 
 Pending verification: live Groq, live weather, live Twilio messages and calls, voice with a real microphone, Claude Desktop, Cursor and MCP Inspector connections, and the Docker build.
 
-Future work: recipes, frontend integration with the existing SSE stream, real delivery-provider/GPS integration if available, live verification of Groq/weather/Twilio, PostgreSQL with migrations, production deployment and broader automated browser coverage.
+Future work: frontend integration with the existing SSE stream, real delivery-provider/GPS integration if available, live verification of Groq/weather/Twilio, PostgreSQL with migrations, production deployment and broader automated browser coverage.
 
 ## AI usage and credits
 
