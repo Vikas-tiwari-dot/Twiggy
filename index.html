@@ -17,7 +17,19 @@ button{background:var(--c);color:#fff;border-color:var(--c);cursor:pointer}butto
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--w)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.dot.veg{background:var(--g)}.dot.egg{background:var(--a)}.dot.nonveg{background:#A5392B}
 .genie{display:grid;grid-template-columns:1fr 320px;gap:16px}.log{height:55vh;overflow:auto;border:1px solid var(--b);border-radius:14px;padding:12px;background:var(--w)}
-.msg{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--b);white-space:pre-wrap}.msg.u{background:var(--p);margin-left:40px}.tr{font-size:13px;color:var(--m)}
+.msg{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--b);white-space:pre-wrap}.msg.u{background:var(--p);margin-left:40px}
+.msg .md p{margin:6px 0 10px}
+.msg .md h1,.msg .md h2,.msg .md h3{margin:10px 0 6px;line-height:1.3}
+.msg .md ul,.msg .md ol{padding-left:24px;margin:6px 0 10px}
+.msg .md li{margin:3px 0}
+.msg .md table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:8px 0}
+.msg .md th{background:var(--s);font-weight:700}
+.msg .md th,.msg .md td{border:1px solid var(--b);padding:7px 9px}
+.msg .md pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--s);padding:10px;border-radius:8px}
+.msg .md code{background:var(--s);padding:2px 4px;border-radius:4px}
+.msg .md blockquote{margin:8px 0;padding:4px 12px;border-left:3px solid var(--o);color:var(--m)}
+.msg .md hr{border:0;border-top:1px solid var(--b)}
+.tr{font-size:13px;color:var(--m)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--t);color:#fff;padding:10px 16px;border-radius:10px;z-index:20}.toast.bad{background:#A5392B}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--b);text-align:left}.err{background:var(--p);border-radius:10px;padding:12px}
 .step{display:inline-block;padding:4px 10px;border-radius:14px;background:var(--s);color:var(--m);margin:2px}.step.on{background:var(--c);color:#fff}
@@ -59,6 +71,57 @@ body.authmode{background:#FFF7EE}body.authmode main{max-width:none;padding:0}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'₹'+n;
+function renderGenieMarkdown(source){
+  const rows=String(source??'').replace(/\r/g,'').split('\n');
+  const inline=s=>E(s)
+    .replace(/\\?\*\*(.+?)\\?\*\*/g,'<strong>$1</strong>')
+    .replace(/\\?\*(?!\*)(.+?)\\?\*(?!\*)/g,'<em>$1</em>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>');
+  const out=[];
+  let i=0;
+  while(i<rows.length){
+    const line=rows[i];
+    if(!line.trim()){i++;continue}
+    if(/^```/.test(line)){
+      const code=[];
+      i++;
+      while(i<rows.length&&!/^```/.test(rows[i]))code.push(rows[i++]);
+      if(i<rows.length)i++;
+      out.push('<pre><code>'+E(code.join('\n'))+'</code></pre>');
+      continue;
+    }
+    const h=line.match(/^\s{0,3}(#{1,3})\s+(.+)$/);
+    if(h){const n=h[1].length;out.push('<h'+n+'>'+inline(h[2])+'</h'+n+'>');i++;continue}
+    if(/^\s*([-*_])\1\1+\s*$/.test(line)){out.push('<hr>');i++;continue}
+    if(line.includes('|')&&i+1<rows.length){
+      const cells=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim());
+      const sep=cells(rows[i+1]);
+      if(sep.length>1&&sep.every(v=>/^:?-{3,}:?$/.test(v))){
+        let html='<table><thead><tr>'+cells(line).map(v=>'<th>'+inline(v)+'</th>').join('')+'</tr></thead><tbody>';
+        i+=2;
+        while(i<rows.length&&rows[i].includes('|')&&rows[i].trim()){
+          html+='<tr>'+cells(rows[i]).map(v=>'<td>'+inline(v)+'</td>').join('')+'</tr>';i++;
+        }
+        out.push(html+'</tbody></table>');continue;
+      }
+    }
+    const ul=line.match(/^\s*[-•]\s+(.+)$/),ol=line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if(ul||ol){
+      const ordered=!!ol,tag=ordered?'ol':'ul',items=[];
+      while(i<rows.length){
+        const m=rows[i].match(ordered?/^\s*\d+[.)]\s+(.+)$/:/^\s*[-•]\s+(.+)$/);
+        if(!m)break;
+        items.push('<li>'+inline(m[1])+'</li>');i++;
+      }
+      out.push('<'+tag+'>'+items.join('')+'</'+tag+'>');continue;
+    }
+    const para=[line];i++;
+    while(i<rows.length&&rows[i].trim()&&!/^\s{0,3}#{1,3}\s|^\s*[-•]\s|^\s*\d+[.)]\s|^```/.test(rows[i]))para.push(rows[i++]);
+    out.push('<p>'+para.map(inline).join('<br>')+'</p>');
+  }
+  return '<div class="md">'+out.join('')+'</div>';
+}
+
 let T=localStorage.T||sessionStorage.T,timer,rec,ac,vf=false,listening=false,lastReply='',spoken=0,spokenAny=false;
 async function api(m,u,b){const r=await fetch(u,{method:m,headers:T?{Authorization:'Bearer '+T}:{},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status==401&&T){delete localStorage.T;sessionStorage.removeItem('T');T=null;location.hash='#/login'}if(!r.ok)throw Error(j.error||'Request failed');return j}
 function toast(m,bad){const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3500)}
@@ -131,14 +194,14 @@ P.genie=async()=>{v.innerHTML=`<h1>Genie AI</h1><div class=genie><section><div i
 const log=$('#log'),add=(h,c='')=>{log.insertAdjacentHTML('beforeend',`<div class="msg ${c}">${h}</div>`);log.scrollTop=1e9};add('Hi! Tell me what you want in English, Hindi or Hinglish. I always show a preview and wait for your yes before ordering.');if(sessionStorage.q){$('#m').value=sessionStorage.q;delete sessionStorage.q}
 const side=()=>{if($('#cp'))cartBox($('#cp'),1)};side();
 const st=t=>{const e=$('#st');if(e)e.textContent=t};
-const fin=r=>{const pv=r.preview;const actions=pv?(pv.requires_high_value_confirmation?'<div class=row><a href="#/checkout"><u>Continue to secure Checkout approval</u></a><button class=ghost data-yn=no>No</button></div>':'<div class=row><button data-yn=yes>Yes</button><button class=ghost data-yn=no>No</button></div>'):r.needs_confirmation?'<div class=row><button data-yn=yes>Yes</button><button class=ghost data-yn=no>No</button></div>':'';return (r.tools?.length?'<div class=tr>Tools: '+r.tools.map(x=>E(x.tool?x.tool+(x.ok?'':' (failed)'):x)).join(' → ')+'</div>':'')+E(r.reply)+actions+(r.order?`<div class=row><a href="#/order/${E(r.order.order_id)}"><u>Track order ${E(r.order.order_id)}</u></a></div>`:'')};
+const fin=r=>{const pv=r.preview;const actions=pv?(pv.requires_high_value_confirmation?'<div class=row><a href="#/checkout"><u>Continue to secure Checkout approval</u></a><button class=ghost data-yn=no>No</button></div>':'<div class=row><button data-yn=yes>Yes</button><button class=ghost data-yn=no>No</button></div>'):r.needs_confirmation?'<div class=row><button data-yn=yes>Yes</button><button class=ghost data-yn=no>No</button></div>':'';return (r.tools?.length?'<div class=tr>Tools: '+r.tools.map(x=>E(x.tool?x.tool+(x.ok?'':' (failed)'):x)).join(' → ')+'</div>':'')+renderGenieMarkdown(r.reply)+actions+(r.order?`<div class=row><a href="#/order/${E(r.order.order_id)}"><u>Track order ${E(r.order.order_id)}</u></a></div>`:'')};
 async function send(t,vo){add(E(t),'u');st('Processing…');const box=document.createElement('div');box.className='msg';log.append(box);let got=false,lines='',live='';spoken=0;spokenAny=false;
 try{ac=new AbortController();const r=await fetch('/api/chat/stream',{method:'POST',headers:{Authorization:'Bearer '+T},body:JSON.stringify({text:t,voice:!!vo}),signal:ac.signal});if(!r.ok||!r.body)throw Error('nostream');const rd=r.body.getReader(),dc=new TextDecoder();let buf='';
 for(;;){const {value,done}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let k;while((k=buf.indexOf('\n\n'))>=0){const e=JSON.parse(buf.slice(5,k));buf=buf.slice(k+2);
-if(e.type=='token'){live+=e.text;box.innerHTML=lines+'<div>'+E(live)+'</div>';const m=live.slice(spoken).match(/^[\s\S]*?[.!?।](\s|$)/);if(m&&$('#tts').checked){say(m[0]);spoken+=m[0].length;spokenAny=true}}
-else if(e.type=='tool'){if(live){lines+='<div>'+E(live)+'</div>';live='';spoken=0}lines+=`<div class=tr id=tl>… ${E(e.name)} ${E(JSON.stringify(e.input).slice(0,80))}</div>`;box.innerHTML=lines}
+if(e.type=='token'){live+=e.text;box.innerHTML=lines+'<div>'+renderGenieMarkdown(live)+'</div>';const m=live.slice(spoken).match(/^[\s\S]*?[.!?।](\s|$)/);if(m&&$('#tts').checked){say(m[0]);spoken+=m[0].length;spokenAny=true}}
+else if(e.type=='tool'){if(live){lines+='<div>'+renderGenieMarkdown(live)+'</div>';live='';spoken=0}lines+=`<div class=tr id=tl>… ${E(e.name)} ${E(JSON.stringify(e.input).slice(0,80))}</div>`;box.innerHTML=lines}
 else if(e.type=='tool_result'){lines=lines.replace('… '+E(e.name),(e.ok?'✓ ':'✗ ')+E(e.name)).replace(' id=tl','');box.innerHTML=lines;side();badge()}
-else if(e.type=='text'){lines+='<div>'+E(e.text)+'</div>';box.innerHTML=lines}
+else if(e.type=='text'){lines+='<div>'+renderGenieMarkdown(e.text)+'</div>';box.innerHTML=lines}
 else if(e.type=='done'){got=true;box.innerHTML=fin(e);lastReply=e.reply;say(spokenAny?live.slice(spoken):e.reply)}
 else if(e.type=='error'){got=true;box.textContent=e.error}}}
 if(!got)box.textContent='The connection ended early. Your cart is unchanged unless shown at right.'}
