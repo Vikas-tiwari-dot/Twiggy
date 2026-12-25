@@ -2,3 +2,17 @@
 *.db
 __pycache__/
 .venv/
+
+# Environment files and secret backups
+.env.*
+!.env.example
+!.env.template
+
+# Local backups and generated evaluation reports
+*.backup*
+*.bak
+*.before-*
+*.pre-*
+eval_results.json
+m6_eval_results.json
+m6_eval_v2_results.json
