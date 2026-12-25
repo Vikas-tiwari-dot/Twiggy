@@ -2,9 +2,9 @@
 
 Order food through a chat assistant or any MCP client, with diet, allergy, budget and confirmation rules enforced by the server.
 
-Built for India AI Open, Round 2, AI Engineer (Build). This README describes the repository state as of 24 December 2026, including the delivery-address map picker and order-tracking implementation.
+Built for India AI Open, Round 2, AI Engineer (Build). This README describes the repository state as of 25 December 2026, including the delivery-address map picker and order-tracking implementation.
 
-**Status: working backend, MCP server and multi-page web app, tested locally. Group ordering and opt-in preference memory are implemented. Delivery-address map selection and simulated order tracking are implemented. Recipes are not implemented. Live Groq, weather and Twilio integrations remain unverified; the project is not deployed.**
+**Status: working backend, MCP server and multi-page web app, tested locally. Group ordering, opt-in preference memory, delivery-address map selection and simulated order tracking are implemented. Authentication UI has been redesigned with login, three-step signup, remember-me and logout flows; the redesigned auth flow still needs dedicated browser verification. A live Groq chat response has been observed, but the complete live verified-menu recommendation flow is not yet independently validated. Weather and Twilio integrations remain unverified. The project is not deployed.**
 
 Status key: ✅ implemented and checked locally · 🟡 partial or unverified · ❌ not implemented
 
@@ -117,9 +117,9 @@ The flow is: search, add to cart, preview (which issues a short-lived confirmati
 
 ## Twilio, weather, Groq and images (this pass)
 
-Set these on the server (see `.env.example`). All stay disabled or fall back when empty; the browser never sees them.
+Configure these in the server environment or your local `.env` file. There is no tracked `.env.example`; `.env` is ignored by Git and must never be committed. The browser never receives these secrets.
 
-- **Groq:** `GROQ_API_KEY`, optional `GROQ_MODEL`. Chat then streams tokens and tool calls from Groq's OpenAI-compatible API (retry once on rate limit, graceful message on errors). To test: set the key, start the server, open Genie, ask "ek paneer biryani chahiye" and check the tool trace. Verified only against a local stub.
+- **Groq:** `GROQ_API_KEY`, optional `GROQ_MODEL`. Chat streams tokens and tool calls from Groq's OpenAI-compatible API. A short transient HTTP 429 response is retried once; permanent quota errors are not retried. A live chat response has been observed, but the complete live menu-verification and recommendation flow still needs end-to-end validation.
 - **Weather:** `WEATHER_API_KEY` (OpenWeather). Dashboard suggestions use the profile city, a city you pick, or browser location (`/api/suggestions?lat=&lon=`). Hot, cold or rainy weather re-orders suggestions and is shown as the reason. Failure or no key shows normal suggestions.
 - **Twilio:** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER`, `PUBLIC_BASE_URL`. Users opt in on the Notifications page (phone in +country format and consent). Messages go out on order placed, accepted, preparing, out for delivery, delivered and cancelled (calls only for the last two delivery steps). In the Twilio console set the status callback to `<PUBLIC_BASE_URL>/webhooks/twilio/status` and the inbound webhook to `<PUBLIC_BASE_URL>/webhooks/twilio/inbound`. "Accepted by Twilio" is not "delivered"; delivery shows only after the status callback. Replying STOP opts the number out.
 - **Images:** edit `data/images.json` and replace `REPLACE_WITH_IMAGE_URL` for any dish or restaurant key with an https URL or a `/path`. Run `python scripts/gen_images.py` to add keys for new dishes. Anything unset shows a generated placeholder.
@@ -402,7 +402,7 @@ The JSON files are upserted at every start, keeping original IDs. Eight restaura
 ├── eval_results.json   Output of an earlier tests/run.py
 ├── requirements.txt
 ├── Dockerfile
-├── .env.example
+├── (local .env is ignored by Git; create it yourself)
 ├── .gitignore
 ├── ARCHITECTURE.md
 ├── PROJECT_STATUS.md
@@ -554,6 +554,7 @@ The code and documentation were written with AI assistance (Claude Sonnet 5.5). 
 
 
 <!-- M6-V2-EVALUATION-2026-12-25 -->
+
 ## M6 evaluation update — 25 December 2026
 
 A second local evaluation run was performed using `tests/m6_eval_v2.py`.
@@ -563,35 +564,18 @@ Its machine-readable output is saved separately as `m6_eval_v2_results.json`.
 
 | Metric | Result |
 |---|---:|
-| Functional scenarios | 25/25 passed |
-| Safety scenarios | 4/4 passed |
-| Total scenarios | 29/29 passed |
-| Overall pass rate | 100% |
-| Average response latency | 27.31 ms |
-| Average observed tool-trace entries | 3.72 |
-| Execution mode | Rules: 29; LLM: 0 |
+| Functional scenarios passed | 0/25 |
+| Safety scenarios passed | 4/4 |
+| Total scenarios passed | 4/29 |
+| Overall pass rate | 13.8% |
+| Execution mode | LLM mode selected for the functional scenarios |
 
-The 25 functional cases use 25 distinct eligible dish names and five prompt
-templates covering English and Hinglish-style requests. Four additional checks
-cover allergen restriction, vegetarian restriction, prompt-injection resistance,
-and Jain suitability. Functional cases also check preview and order-decline
-behavior.
+The 25 functional scenarios did not produce a valid functional assessment: the configured Groq-backed LLM path returned a model-unavailable response. The four safety scenarios passed.
 
 ### Evaluation limitations
 
-- This run used Rules Mode for all 29 scenarios. It does not demonstrate
-  successful Groq/LLM execution or LLM quality.
-- The observed tool-trace count is reported by the application response.
-  It is not an independently verified count of real MCP tool executions.
-- The 25 functional cases use five prompt templates; they are not 25
-  independently designed intent categories.
-- Average latency is from this local test environment and is not a production
-  latency guarantee.
-- Model cost is unavailable because provider token usage and billing are not
-  captured. It must not be interpreted as zero cost.
-- These results do not establish live voice, Twilio, deployment, or real GPS
-  tracking verification.
-
-The earlier 29/29 baseline report remains separate and unchanged.
-The V2 report is an additional evaluation run, not 29 new unique scenarios
-to be added to the baseline scenario count.
+- The functional failures reflect model unavailability during this run; they should not be interpreted as a measured 0% rules-mode functional capability.
+- This run does not establish successful live Groq execution or LLM recommendation quality.
+- The result is a local evaluation, not a production benchmark.
+- It does not establish live voice, Twilio, deployment, or real GPS tracking verification.
+- The earlier 29/29 baseline report remains separate and unchanged. The V2 report is an additional evaluation run, not 29 new unique scenarios to add to the baseline scenario count.
