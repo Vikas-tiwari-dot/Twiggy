@@ -24,7 +24,7 @@ script=iter([('add_to_cart',{'dish_id':d}),('place_order',{'confirmation_id':'x'
 async def fake(msgs,tools):
     x=next(script); return {'content':[{'type':'tool_use','id':x[0],'name':x[0],'input':x[1]}] if x else [{'type':'text','text':'Reply yes.'}]}
 out=asyncio.run(agent.run(A,-1,{},'add it',t,fake))
-res['agent_loop']=[x['ok'] for x in out['tools']]==[True,False,True] and -1 in A.PENDING
+tr=[(x['tool'],x['ok']) for x in out['tools']]; res['agent_loop']=tr[:3]==[('add_to_cart',True),('preview_order',True),('place_order',False)] and all(not ok for _,ok in tr[3:]) and -1 in A.PENDING   # server builds the preview; model-issued place_order/preview_order are refused
 m=c.put('/api/memory',json={'enabled':True,'cuisines':['Chinese'],'spice':3}).json(); res['memory']=m['memory']['cuisines']==['Chinese'] and c.get('/api/suggestions').json()['personalised']
 res['memory_delete']=not c.delete('/api/memory').json()['memory']['enabled']
 import json as J

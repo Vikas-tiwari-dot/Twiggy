@@ -24,7 +24,7 @@ c=httpx.Client(base_url=B); t=c.post('/api/signup',json=dict(email=secrets.token
 d=c.get('/api/dishes').json()[0]['id']; ev=[]
 async def emit(e): ev.append(e)
 def go(text='add it'): ev.clear(); return asyncio.run(agent.run(A,-5,{},text,t,emit=emit))
-SCRIPT[:]=[[{'content':'Adding'}]+call(0,'add_to_cart',json.dumps({'dish_id':d}),'c1'),call(0,'preview_order','{}','c2'),[{'content':'Total ready. '},{'content':'Reply yes.'}]]
+SCRIPT[:]=[[{'content':'Adding'}]+call(0,'add_to_cart',json.dumps({'dish_id':d}),'c1'),[{'content':'Total ready. '},{'content':'Reply yes.'}]]
 r=go(); res['groq_flow']=[x['tool'] for x in r['tools']]==['add_to_cart','preview_order'] and all(x['ok'] for x in r['tools']) and r['reply'].endswith('Reply yes.') and -5 in A.PENDING
 res['groq_token_stream']=sum(e['type']=='token' for e in ev)>=3 and any(e['type']=='tool_result' for e in ev)
 res['cart_has_item']=len(c.get('/api/cart').json()['items'])==1
@@ -70,7 +70,7 @@ c3.headers['Authorization'] = 'Bearer ' + t3
 uid3=A.q('select id from user where token=?',hashlib.sha256(t3.encode()).hexdigest())[0][0]
 p3=json.loads(A.q('select j from user where id=?',uid3)[0][0])
 d3=c3.get('/api/dishes').json()[0]['id']
-SCRIPT[:]=[[{'content':'Adding'}]+call(0,'add_to_cart',json.dumps({'dish_id':d3}),'c5'),call(0,'preview_order','{}','c6'),[{'content':'Preview ready. Reply yes.'}]]
+SCRIPT[:]=[[{'content':'Adding'}]+call(0,'add_to_cart',json.dumps({'dish_id':d3}),'c5'),[{'content':'Preview ready. Reply yes.'}]]
 first=asyncio.run(A.chat_core(uid3,p3,'order this',t3))
 second=asyncio.run(A.chat_core(uid3,p3,'yes',t3))
 third=asyncio.run(A.chat_core(uid3,p3,'yes',t3))

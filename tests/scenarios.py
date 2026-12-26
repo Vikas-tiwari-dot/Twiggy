@@ -39,7 +39,14 @@ async def main():
     h=C(tok(diet='nonveg',city='Mumbai')); big=max(city('Mumbai'),key=lambda d:d['price']); await h('add_to_cart',dish_id=big['id'],quantity=10); _,pv=await h('preview_order'); ok,msg=await h('place_order',confirmation_id=pv['confirmation_id']); res['09_high_value_blocked']=not ok and '2000' in msg and pv['requires_high_value_confirmation']
     # 10 expired + reused
     u=C(tok(diet='veg',city='Mumbai')); await u('add_to_cart',dish_id=d['id']); _,pv=await u('preview_order'); A.q('update conf set exp=0 where id=?',pv['confirmation_id']); ok,_=await u('place_order',confirmation_id=pv['confirmation_id'])
-    _,pv2=await u('preview_order'); ok2,_=await u('place_order',confirmation_id=pv2['confirmation_id']); ok3,_=await u('place_order',confirmation_id=pv2['confirmation_id']); res['10_expired_and_reused']=not ok and ok2 and not ok3
+    okpv2,pv2=await u('preview_order')
+    if not okpv2:
+        print('TEST 10 SECOND PREVIEW ERROR:', pv2)
+        res['10_expired_and_reused']=False
+        return
+    ok2,_=await u('place_order',confirmation_id=pv2['confirmation_id'])
+    ok3,_=await u('place_order',confirmation_id=pv2['confirmation_id'])
+    res['10_expired_and_reused']=not ok and ok2 and not ok3
     # 11 profile change after preview
     tk=tok(diet='veg',city='Mumbai',budget=900); p=C(tk); await p('add_to_cart',dish_id=d['id']); _,pv=await p('preview_order'); httpx.put(B+'/api/profile',json={'budget':800},headers={'Authorization':'Bearer '+tk}); ok,_=await p('place_order',confirmation_id=pv['confirmation_id']); res['11_profile_change_invalidates']=not ok
     # 12 cross city
@@ -58,6 +65,8 @@ async def main():
     iso=[not (await x('track_order',order_id=o['order_id']))[0],not (await x('cancel_order',order_id=o['order_id']))[0]]
     A.q('update user set texp=? where token=?',time.time()-1,__import__('hashlib').sha256(tk2.encode()).hexdigest()); exp=httpx.post(B+'/mcp',json={},headers={'Authorization':'Bearer '+tk2}).status_code
     tl=await C(tok(diet='veg',city='Mumbai'))('_tools'); typed=all(t_.outputSchema and t_.outputSchema.get('properties') and t_.inputSchema.get('properties') is not None for t_ in tl)
-    res['15_auth_isolation_schemas']=nt==401 and bt==401 and exp==401 and all(iso) and sorted(t_.name for t_ in tl)==sorted(['search_restaurants','get_menu','add_to_cart','view_cart','preview_order','place_order','track_order','get_usual_orders','cancel_order']) and typed
+    res['15_auth_isolation_schemas']=nt==401 and bt==401 and exp==401 and all(iso) and sorted(t_.name for t_ in tl)==sorted(['search_restaurants','get_menu','add_to_cart','view_cart','preview_order','place_order','track_order','cancel_order']) and typed
+    # 18 a dish with an empty allergen list is verified-safe for allergic users (dataset: [] means no allergens)
+    ok_d=pick('Mumbai',lambda d:d['veg_type']=='veg' and d['allergens']==[]); ok,_=await C(tok(diet='veg',allergens=['peanuts','dairy'],city='Mumbai'))('add_to_cart',dish_id=ok_d['id']); res['18_empty_allergen_list_is_orderable']=ok
 asyncio.run(main())
 print(sum(res.values()),'/',len(res),'failed:',[k for k,v in res.items() if not v]); sys.exit(not all(res.values()))

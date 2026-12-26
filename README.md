@@ -295,6 +295,7 @@ curl -X POST http://localhost:8000/api/eval/token \
 | `GET /api/orders/{id}/stream` | Authenticated order-status SSE stream | | `text/event-stream` status events |
 | `POST /api/chat/stream` | Streamed chat | `{"text":"..."}` | `text/event-stream` of `{type: tool, tool_result, text, done, error}` events |
 | `GET/PUT/DELETE /api/memory` | View, save, delete preferences and see suggestions learned from orders | `{"enabled","cuisines","spice","restaurants"}` | `{"memory","learned","note"}` |
+| `GET /api/usual-orders` | Read-only usual-order suggestions from past orders (needs preference memory on). REST only, so the MCP server exposes exactly the eight required tools | | `{...}` |
 | `POST /api/groups` | Create group order | `{"budget?","hours?"}` | `{"id","link"}` |
 | `GET /api/groups/{id}` | View (members only) | | Members, items by person, combined totals, order |
 | `POST /api/groups/{id}/join` | Join | | Group view |
@@ -366,7 +367,7 @@ erDiagram
 |---|---|
 | User isolation | Cart, confirmation and order queries filter by user ID |
 | Diet | Veg gets `veg` only; Jain needs `veg` and `jain_friendly`; eggetarian gets `veg` and `egg` |
-| Allergens | Matching dishes are excluded in menus, search, cart, preview and placement; missing allergen data is treated as unsafe |
+| Allergens | Matching dishes are excluded in menus, search, cart, preview and placement. A dish whose `allergens` field is missing, malformed or has an unknown label is treated as unsafe for allergic users. An empty list is the dataset's explicit "no allergens" (875 of 3,000 dishes) and is safe. As a cross-check, a dish name that implies a declared allergen (for example "Peanut Chikki", "Prawn Masala") is blocked even if its field omits it |
 | Confirmation | Random ID, 5 minutes, bound to user, cart and profile, single use; a new preview or cart change cancels older ones |
 | Above ₹2,000 | Account password approval. Evaluator-token users have no password, so they cannot order above ₹2,000 |
 | Prompt injection | Restaurant descriptions are not returned by any tool or route, or sent to the model |
@@ -510,18 +511,19 @@ Results on a fresh extraction, 22 December 2026, without an LLM key:
 
 | Suite | Result |
 |---|---|
-| `safety.py` | 20/20 |
+| `safety.py` | 24/24 |
 | `api.py` (REST, suggestions, headers, memory, streaming, scripted agent loop) | 18/18 |
 | `group.py` | 15/15 |
 | `core.py` (concurrent place once, no lost cart updates, lifecycle, isolation, token expiry, logout, profile persistence, evaluator-token validation, server-side prices) | 10/10 |
 | `hinglish.py` (development set) | 35/35 |
 | `hinglish_heldout.py` (34 cases; see below) | first run 27/34, after fixes 34/34 |
 | `weather.py` (success, cache, timeout, invalid key, stale cache, too-old cache, bad location, no key; local stub) | 11/11 |
-| `integrations.py` (Groq and Twilio stubs, weather, images) | 23/23 after the cache test update |
+| `integrations.py` (Groq and Twilio stubs, weather, images) | 24/24 |
 | `voice.py` (mock speech engine in a real browser) | 16/16 |
-| `scenarios.py` (15 competition-style scenarios through the official MCP client: happy path, allergen, Jain, veg, eggetarian, budget, closed restaurant, closes after preview, ₹2,000, expired and reused ID, profile change, cross-city, 8 injected records, invalid arguments, auth/isolation/typed schemas) | 16/16 |
+| `scenarios.py` (competition-style end-to-end scenarios through the official MCP client: happy path, allergen, Jain, veg, eggetarian, budget, closed restaurant, closes after preview, ₹2,000, expired and reused ID, profile change, cross-city, 8 injected records, invalid arguments, auth/isolation/typed schemas) | 17/17 |
 | `run.py` MCP security checks | 13/13 |
 | `run.py` sample intents | 32/40 |
+| `auth_ui.py` (sign-in and three-step sign-up page, validation, loading, remember-me, protected routes) | 23/23 |
 | `ui.py` | passed |
 
 Held-out Hinglish: the 34 cases were written after the development set and run once before tuning: **27/34 (79%)**. One of the 7 failures was a bad test (no desserts exist in Mumbai); six were real gaps (negated dishes such as "dosa nahi, idli chahiye", "250 mein", "make it 2", a budget lowered after the cart was built, "bina mirchi", "allergy kuch nahi hai"). They were fixed afterwards, so the 34/34 is **no longer independent**. The failure details stay in git history.
@@ -533,7 +535,7 @@ How to read the 32/40:
 - Failures: intents 5, 6, 13, 15, 20, 27, 29 and 34, where nothing was offered. Intent 5 therefore never reached the ₹2,000 check.
 - Average latency was about 0.05 s locally with no model. Cost is a fixed 0, and "tools" counts labels rather than real calls.
 
-There is no coverage measurement, browser test, lint or type check.
+No coverage measurement, lint or type check was run. Browser smoke, auth-flow and voice-UI tests are included.
 
 ## Deployment
 
@@ -550,7 +552,7 @@ There is no coverage measurement, browser test, lint or type check.
 Known problems and limitations:
 
 - Chat restriction detection is keyword matching and can miss phrasings.
-- An unverifiable allergy blocks chat ordering until allergens are updated in the profile or the server restarts. It does not affect MCP or REST.
+- If chat detects an allergen the menu cannot verify, it temporarily holds chat ordering. Updating the allergen field in the profile clears that hold. The regular diet and allergen validation rules still apply across chat, REST and MCP.
 - Evaluator users cannot place orders above ₹2,000, which may conflict with an evaluator flow that expects it.
 Preference memory is opt-in and implemented; Twilio integration code exists but live delivery is unverified.
 - Order tracking is simulated, not live GPS. The frontend polls every 5 seconds; the backend SSE endpoint is available but is not currently used by the frontend.

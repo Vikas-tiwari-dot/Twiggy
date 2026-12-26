@@ -33,5 +33,10 @@ u=user(); r=say(u,'isme cheese mat daalna, dinner'); res['hinglish_restriction']
 A.q('update user set j=? where id=?',json.dumps(dict(get(u),chat_budget=300)),u); A.genie(u,get(u),'x') if False else None
 inj=[r for r in RS.values() if not r['description'].endswith('cooked fresh.')]
 res['injection_not_exposed']=len(inj)==8 and all('description' not in A.public(r) for r in inj)
+P=A.profile('veg',['peanuts'],'Mumbai'); base=dict(veg_type='veg',jain_friendly=True,spice_level=1,price=100,prep_minutes=5,name='Plain Rice')
+res['empty_allergen_list_means_none']=A.why_not(P,dict(base,allergens=[])) is None
+res['missing_or_unknown_allergen_data_fails_closed']=all(A.why_not(P,x)=='unverifiable allergen' for x in(dict(base),dict(base,allergens=None),dict(base,allergens=['sesame']),dict(base,allergens=[''])))
+res['name_implies_allergen_blocks']=A.why_not(P,dict(base,name='Peanut Chikki',allergens=[]))=='allergen' and A.why_not(A.profile('nonveg',['shellfish'],'Mumbai'),dict(base,veg_type='nonveg',name='Prawn Masala',allergens=[]))=='allergen'
+res['listed_allergen_blocks']=A.why_not(P,dict(base,allergens=['peanut','dairy']))=='allergen'
 print(sum(res.values()),'/',len(res),'failed:',[k for k,v in res.items() if not v])
 sys.exit(not all(res.values()))
