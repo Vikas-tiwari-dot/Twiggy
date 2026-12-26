@@ -1,5 +1,5 @@
 """LLM agent. It acts only through the MCP server; place_order is withheld so only the user's "yes" can place."""
-import os,json,asyncio,httpx,traceback
+import os,json,asyncio,httpx,traceback,re
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 HISTORY={}
@@ -53,7 +53,7 @@ async def groq(msgs,tools,emit=None,profile_context=None):
             tc=[{'id':b['id'],'type':'function','function':{'name':b['name'],'arguments':json.dumps(b['input'])}} for b in c if b['type']=='tool_use']
             om.append(dict({'role':'assistant','content':''.join(b['text'] for b in c if b['type']=='text') or None},**({'tool_calls':tc} if tc else {})))
     body=dict(model=os.getenv('GROQ_MODEL','llama-3.3-70b-versatile'),messages=om,stream=True,temperature=0.2,max_tokens=1200,tools=[{'type':'function','function':{'name':t['name'],'description':t['description'],'parameters':t['input_schema']}} for t in tools])
-    for attempt in(0,1):
+    for attempt in range(3):
         text='';calls={}
         async with httpx.AsyncClient(timeout=httpx.Timeout(30,read=45)) as c:
             async with c.stream('POST',base+'/chat/completions',headers={'Authorization':'Bearer '+os.environ['GROQ_API_KEY']},json=body) as r:
@@ -73,13 +73,15 @@ async def groq(msgs,tools,emit=None,profile_context=None):
                     permanent = any(x in (str(code) + " " + detail).lower()
                                     for x in ("daily", "per day", "quota", "tokens per day"))
 
-                    if attempt == 0 and not permanent:
+                    if attempt < 2 and not permanent:
+                        match = re.search(r'try again in ([0-9.]+)s', detail, re.I)
                         try:
-                            delay = float(r.headers.get('retry-after', '2'))
-                        except ValueError:
-                            delay = 2
-                        if 0 <= delay <= 10:
-                            await asyncio.sleep(delay)
+                            delay = float(r.headers.get('retry-after')) if r.headers.get('retry-after') else (float(match.group(1)) if match else 3.0)
+                        except (ValueError, TypeError):
+                            delay = 3.0
+                        if 0 <= delay <= 30:
+                            print(f"GROQ_RETRY attempt={attempt + 1} wait={delay:.2f}s", flush=True)
+                            await asyncio.sleep(delay + 0.5)
                             continue
 
                     raise RuntimeError(f"Groq rate limit 429: {detail}")
@@ -121,7 +123,7 @@ async def run(A,uid,p,text,token,llm=None,emit=None):
         llm=(lambda m,t: groq(m,t,emit,profile_context))
     async def ev(e):
         if emit: await emit(e)
-    trace=[]; preview_data=None; msgs=HISTORY.get(uid,[])[-8:]+[{'role':'user','content':text}]; A.PENDING.pop(uid,None)
+    trace=[]; preview_data=None; msgs=HISTORY.get(uid,[])[-6:]+[{'role':'user','content':text}]; A.PENDING.pop(uid,None)
     try:
         async with streamablehttp_client(f"http://127.0.0.1:{os.getenv('PORT',8000)}/mcp",headers={'Authorization':'Bearer '+token}) as (r,w,_):
             async with ClientSession(r,w) as s:
@@ -129,6 +131,7 @@ async def run(A,uid,p,text,token,llm=None,emit=None):
                 tools=[dict(name=t.name,description=t.description,input_schema=t.inputSchema) for t in (await s.list_tools()).tools if t.name not in ('place_order','preview_order')]
                 tools.append(USUAL_TOOL)   # REST-backed read-only helper, not an MCP tool
                 allowed={t['name'] for t in tools}
+                auto_menu_ids=set()
                 for _ in range(8):
                     out=await llm(msgs,tools)
                     for b in out['content']:
@@ -144,8 +147,20 @@ async def run(A,uid,p,text,token,llm=None,emit=None):
                             if c['name']=='get_usual_orders':
                                 async with httpx.AsyncClient(timeout=15) as hc:
                                     ur=await hc.get(f"http://127.0.0.1:{os.getenv('PORT',8000)}/api/usual-orders",headers={'Authorization':'Bearer '+token}); bad=ur.status_code!=200; body=ur.text
+                            elif c['name']=='get_menu' and c['input'].get('restaurant_id') in auto_menu_ids:
+                                bad=False
+                                body='{"note":"This menu was already fetched automatically and is included in verified_menus from the previous search result."}'
                             else:
-                                x=await s.call_tool(c['name'],c['input']); bad=x.isError; body=x.content[0].text
+                                tool_input=dict(c['input'])
+                                if c['name']=='search_restaurants':
+                                    if tool_input.get('min_rating') is None:
+                                        tool_input['min_rating']=0
+                                    if tool_input.get('max_price_band') is None:
+                                        tool_input['max_price_band']=4
+                                    for key in ('cuisine','max_eta','city','max_price','query'):
+                                        if tool_input.get(key) is None:
+                                            tool_input.pop(key,None)
+                                x=await s.call_tool(c['name'],tool_input); bad=x.isError; body=x.content[0].text
                             if not bad and c['name'] == 'search_restaurants':
                                 try:
                                     search_data = json.loads(body)
@@ -156,6 +171,7 @@ async def run(A,uid,p,text,token,llm=None,emit=None):
                                         rid = restaurant.get('id')
                                         if not rid:
                                             continue
+                                        auto_menu_ids.add(rid)
                                         await ev({'type':'tool','name':'get_menu','input':{'restaurant_id':rid},'status':'running'})
                                         try:
                                             mx = await s.call_tool('get_menu', {'restaurant_id':rid})

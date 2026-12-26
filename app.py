@@ -80,11 +80,27 @@ def why_not(p,d):
 
 def eta(p,r,prep):
     lat,lng=p.get('lat'),p.get('lng')
-    if lat is None:
-        rs=[json.loads(x[0]) for x in q('select j from rest')]; rs=[x for x in rs if x['city']==p['city']]
-        lat=sum(x['lat'] for x in rs)/len(rs); lng=sum(x['lng'] for x in rs)/len(rs)
+    # Ignore missing, zero, non-finite or out-of-range coordinates.
+    valid = (
+        isinstance(lat,(int,float)) and isinstance(lng,(int,float))
+        and math.isfinite(lat) and math.isfinite(lng)
+        and -90 <= lat <= 90 and -180 <= lng <= 180
+        and (lat != 0 or lng != 0)
+    )
+    if not valid:
+        rs=[json.loads(x[0]) for x in q('select j from rest')]
+        rs=[x for x in rs if x['city']==p['city']
+            and isinstance(x.get('lat'),(int,float))
+            and isinstance(x.get('lng'),(int,float))
+            and math.isfinite(x['lat']) and math.isfinite(x['lng'])
+            and (x['lat'] != 0 or x['lng'] != 0)]
+        if not rs:
+            return max(1,round(prep))
+        lat=sum(x['lat'] for x in rs)/len(rs)
+        lng=sum(x['lng'] for x in rs)/len(rs)
     km=111*math.hypot(r['lat']-lat,(r['lng']-lng)*math.cos(math.radians(lat)))
-    return round(prep+km*2.4)  # about 25 km/h
+    return max(1,round(prep+km*2.4))  # approximate travel estimate
+
 def cap(p):
     c=[x for x in(p.get('budget'),p.get('chat_budget')) if x]
     return min(c) if c else None

@@ -217,6 +217,702 @@ main:has(#hf) .hero button {
 .dash-section-head>a{font-size:12px}
 }
 
+
+/* TWIGGY NAV LIGHT YELLOW CONTAINER */
+header nav#nav{
+  background:#FFF4C7;
+  border:1px solid #F2E5AD;
+  border-radius:12px;
+  padding:7px 10px;
+  gap:3px;
+}
+header nav#nav a{
+  color:#51472B;
+  border-radius:8px;
+  padding:8px 10px;
+}
+header nav#nav a.on{
+  background:#F5E6A8;
+  color:#302817;
+}
+@media(max-width:860px){
+  header nav#nav{
+    background:#FFF4C7;
+    border:1px solid #F2E5AD;
+    border-radius:0 0 14px 14px;
+    padding:12px;
+  }
+}
+
+
+/* TWIGGY NAV INDIVIDUAL LIGHT BOXES */
+header nav#nav{
+  background:transparent;
+  border:0;
+  border-radius:0;
+  padding:0;
+  gap:5px;
+}
+header nav#nav a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:#FFF9E8;
+  border:1px solid #F3EBD2;
+  color:#665B3E;
+  border-radius:8px;
+  padding:6px 9px;
+  font-size:12px;
+  line-height:1.2;
+}
+header nav#nav a.on{
+  background:#F9EDC8;
+  border-color:#EEDDAA;
+  color:#40351D;
+}
+@media(max-width:860px){
+  header nav#nav{
+    background:#FFFDF6;
+    border:0;
+    padding:10px;
+    gap:7px;
+  }
+  header nav#nav a{
+    justify-content:flex-start;
+    padding:9px 12px;
+  }
+}
+
+
+/* TWIGGY TOOLBAR INDIVIDUAL LIGHT BOXES */
+header .tools{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+header .tools input#hs,
+header .tools a#nt,
+header .tools a#ct,
+header .tools a#av{
+  background:#FFF9E8;
+  border:1px solid #F3EBD2;
+  color:#665B3E;
+  border-radius:8px;
+  padding:7px 10px;
+  font-size:12px;
+  line-height:1.2;
+  text-decoration:none;
+  box-shadow:none;
+}
+header .tools input#hs{
+  width:125px;
+  min-width:0;
+  outline:none;
+}
+header .tools input#hs::placeholder{
+  color:#8A8068;
+}
+header .tools a#av{
+  min-width:32px;
+  min-height:32px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px;
+}
+header .tools a#nt:hover,
+header .tools a#ct:hover,
+header .tools a#av:hover,
+header .tools input#hs:focus{
+  background:#F9EDC8;
+  border-color:#EEDDAA;
+}
+\n
+/* TWIGGY NAV AND TOOLBAR FONT SIZE UPDATE */
+header nav#nav a{
+  font-size:14px;
+  padding:8px 11px;
+}
+header .tools input#hs,
+header .tools a#nt,
+header .tools a#ct,
+header .tools a#av{
+  font-size:14px;
+  padding:8px 11px;
+}
+header .tools input#hs{
+  width:140px;
+}
+header .tools a#av{
+  min-width:36px;
+  min-height:36px;
+}
+\n
+/* TWIGGY REFERENCE PROFILE MODAL */
+.profile-overlay{
+  position:fixed;inset:0;z-index:30;background:#29231f80;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;backdrop-filter:blur(3px);
+}
+.profile-modal{
+  width:min(510px,100%);max-height:90vh;overflow:auto;
+  background:#fff;border:1px solid #eee7dc;border-radius:22px;
+  padding:24px;box-shadow:0 24px 80px #0003;
+  animation:profileIn .2s ease-out;
+}
+@keyframes profileIn{
+  from{opacity:0;transform:translateY(10px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.profile-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.profile-head h2{font-size:23px;margin:0;color:#30291f}
+.profile-close{
+  width:34px;height:34px;padding:0;border-radius:10px;
+  background:#fff9e8;border:1px solid #f3ebd2;color:#665b3e;font-size:22px;
+}
+.profile-form{display:grid;gap:12px}
+.profile-form label{font-size:13px;font-weight:600;color:#665b3e}
+.profile-form input,.profile-form select{
+  width:100%;margin-top:5px;background:#fffdf8;border:1px solid #eee6d7;
+  border-radius:10px;padding:11px 12px;
+}
+.profile-section{border-top:1px solid #f0ece4;padding-top:14px;margin-top:4px}
+.profile-allergens{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.profile-allergens label{
+  display:flex;align-items:center;gap:5px;padding:7px 10px;
+  border:1px solid #eee6d7;border-radius:20px;background:#fffdf8;
+  font-size:12px;font-weight:500;cursor:pointer;
+}
+.profile-allergens input{width:auto;margin:0;accent-color:#c99b45}
+.profile-actions{display:grid;gap:9px;margin-top:8px}
+.profile-save{background:#f4e8bd;border:1px solid #ead9a4;color:#493b20}
+.profile-logout{background:#fff;color:#8d5144;border:1px solid #f0ddd7}
+.profile-address-link{
+  display:block;padding:11px 12px;border:1px solid #eee6d7;
+  border-radius:10px;background:#fffdf8;color:#665b3e;font-size:13px;
+}
+.profile-error{color:#a5392b;background:#fff0e9;padding:9px 11px;border-radius:9px;font-size:13px}
+@media(max-width:520px){
+  .profile-overlay{padding:10px;align-items:flex-end}
+  .profile-modal{padding:19px;border-radius:20px 20px 14px 14px;max-height:88vh}
+}
+
+.profile-page{margin:28px auto;max-height:none;overflow:visible}.profile-page .profile-head{margin-bottom:22px}
+
+/* TWIGGY PROFILE SOFT COLOR THEME */
+.profile-page{
+  background:#FFFAEB;
+  border:1px solid #F1E6C9;
+  box-shadow:0 12px 35px #8B74401A;
+}
+.profile-page .profile-head{
+  background:#FFF4D8;
+  padding:14px 16px;
+  margin:-24px -24px 20px;
+  border-radius:16px 16px 12px 12px;
+}
+.profile-page .profile-section{
+  background:#FFFDF5;
+  border:1px solid #F2EBD9;
+  border-radius:12px;
+  padding:13px;
+  margin-top:5px;
+}
+.profile-page .profile-form input:not([type=checkbox]),
+.profile-page .profile-form select{
+  background:#FFFFFF;
+  border-color:#EDE2C8;
+}
+.profile-page .profile-address-link{
+  background:#FFF7E5;
+  border-color:#EDDFBC;
+}
+.profile-page .profile-allergens label{
+  background:#FFF9EA;
+  border-color:#EFE3C7;
+}
+.profile-page .profile-close{
+  background:#FFF9EA;
+  border-color:#EDDFBC;
+}
+
+
+/* TWIGGY GENIE PREMIUM COLORFUL UI */
+
+/* TWIGGY GENIE PREMIUM COLORFUL UI */
+.genie{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 320px;
+  gap:18px;
+  align-items:start;
+  margin-top:16px;
+}
+.genie>section{
+  min-width:0;
+  padding:20px;
+  border:1px solid #F1E4D8;
+  border-radius:22px;
+  background:linear-gradient(145deg,#FFF8F1 0%,#FFFDF8 55%,#FFF2E9 100%);
+  box-shadow:0 8px 26px #8B624010;
+}
+.genie>aside#cp{
+  border:1px solid #F0E4D2;
+  border-radius:20px;
+  padding:18px;
+  background:linear-gradient(150deg,#FFF9E9,#FFF3E8);
+  box-shadow:0 8px 24px #8B624010;
+}
+#log{
+  height:55vh;
+  min-height:340px;
+  padding:18px;
+  border:1px solid #F0E5D9;
+  border-radius:17px;
+  background:linear-gradient(160deg,#FFFDF9,#FFF4EA);
+  box-shadow:inset 0 1px 5px #8B62400A;
+}
+#log .msg{
+  width:fit-content;
+  max-width:86%;
+  margin:10px 0;
+  padding:12px 15px;
+  border:1px solid #F0E7DC;
+  border-radius:16px 16px 16px 5px;
+  background:#FFFFFF;
+  color:#40372F;
+  line-height:1.6;
+  box-shadow:0 3px 10px #72543D0D;
+  overflow-wrap:anywhere;
+}
+#log .msg.u{
+  margin-left:auto;
+  border-color:#F2D5C4;
+  border-radius:16px 16px 5px 16px;
+  background:linear-gradient(135deg,#FFE2D1,#FFF0D9);
+  color:#593B2C;
+}
+#log .tr{
+  margin:8px 0;
+  padding:9px 12px;
+  border-radius:10px;
+  background:#F2F0FF;
+  color:#65558E;
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+.genie section>.row{
+  gap:9px;
+  margin-top:14px;
+  align-items:center;
+}
+.genie select#lang{
+  min-width:175px;
+  background:#FFF9E8;
+  border:1px solid #EDE0BC;
+  border-radius:11px;
+  padding:10px 12px;
+  color:#594B31;
+}
+.genie button{
+  min-height:39px;
+  border-radius:11px;
+  padding:9px 14px;
+  background:#F5DDBB;
+  border:1px solid #EBD1A8;
+  color:#59432C;
+  font-weight:600;
+  transition:background .18s,transform .18s;
+}
+.genie button:hover{
+  background:#F1D09C;
+  transform:translateY(-1px);
+}
+.genie button.ghost{
+  background:#FFFFFF;
+  border:1px solid #EADFD2;
+  color:#655647;
+}
+.genie button.ghost:hover{
+  background:#FFF0DF;
+}
+.genie label{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 10px;
+  border:1px solid #EEE4D8;
+  border-radius:10px;
+  background:#FFFFFF;
+  color:#66584B;
+  font-size:13px;
+}
+.genie input[type=checkbox]{
+  accent-color:#E58B61;
+}
+.genie form#f{
+  display:flex;
+  gap:9px;
+  padding:9px;
+  margin-top:16px;
+  border:1px solid #EEDFD0;
+  border-radius:15px;
+  background:#FFFFFF;
+  box-shadow:0 4px 14px #8B62400D;
+}
+.genie form#f input# m{
+  min-width:0;
+}
+.genie form#f input{
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:none;
+  background:transparent;
+  padding:10px;
+  box-shadow:none;
+}
+.genie form#f button{
+  min-width:82px;
+  background:linear-gradient(135deg,#F4B58F,#F7D49A);
+  border:0;
+  color:#513A2C;
+}
+.genie #st{
+  min-height:22px;
+  padding:8px 4px 0;
+  color:#A36A48;
+  font-size:13px;
+}
+#cp .row{
+  gap:8px;
+  padding:7px 0;
+  border-bottom:1px solid #F0E5D8;
+}
+@media(max-width:860px){
+  .genie{grid-template-columns:minmax(0,1fr)}
+  .genie>section{padding:13px}
+  #log{height:48vh;min-height:280px;padding:12px}
+  .genie section>.row{flex-wrap:wrap}
+  .genie select#lang{width:100%}
+  #log .msg{max-width:94%}
+}
+
+
+/* TWIGGY GENIE PREMIUM UI FINISH */
+
+/* TWIGGY GENIE PREMIUM UI FINISH */
+.genie::before{
+  content:"YOUR PERSONAL FOOD ASSISTANT\A Tell Genie what you are craving today ✨";
+  white-space:pre-line;
+  grid-column:1/-1;
+  padding:22px 25px;
+  border:1px solid #F1D9C6;
+  border-radius:20px;
+  background:linear-gradient(110deg,#FFE5D5 0%,#FFF0D5 55%,#FCE8D9 100%);
+  color:#684632;
+  font-size:18px;
+  font-weight:700;
+  line-height:1.8;
+  box-shadow:0 7px 22px #9C674010;
+}
+.genie>section{
+  border-color:#EEDDCF;
+  box-shadow:0 10px 30px #80583A12;
+}
+#log .msg:first-child{
+  border-color:#F1D9C4;
+  background:linear-gradient(135deg,#FFF9ED,#FFF0E5);
+}
+#log .msg.u{
+  box-shadow:0 5px 14px #D98C5A18;
+}
+.genie>aside#cp{
+  position:relative;
+  overflow:hidden;
+}
+.genie>aside#cp::before{
+  content:"YOUR ORDER";
+  display:block;
+  margin-bottom:13px;
+  padding-bottom:10px;
+  border-bottom:1px solid #EBDCC9;
+  color:#8B6845;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1.4px;
+}
+.genie form#f:focus-within{
+  border-color:#E9B58E;
+  box-shadow:0 0 0 3px #F9E7D8,0 5px 16px #8B624012;
+}
+.genie button:active{
+  transform:scale(.97);
+}
+.genie #st:not(:empty){
+  padding:9px 12px;
+  margin-top:8px;
+  border-radius:10px;
+  background:#FFF5E8;
+}
+@media(max-width:860px){
+  .genie::before{
+    padding:17px;
+    font-size:16px;
+  }
+}
+
+
+/* TWIGGY ORDER HISTORY PREMIUM UI */
+
+/* TWIGGY ORDER HISTORY PREMIUM UI */
+.orders-page{max-width:1050px;margin:0 auto;padding:8px 0 30px}
+.orders-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0 23px;padding:23px 25px;border:1px solid #F0DDC9;border-radius:20px;background:linear-gradient(110deg,#FFE8D9,#FFF4DE 58%,#FFF0E7);box-shadow:0 7px 24px #8B624010}
+.orders-heading h1{margin:0 0 5px;color:#49372B}
+.orders-heading p{margin:0}
+.orders-count{padding:9px 14px;border:1px solid #EED9B7;border-radius:20px;background:#FFF9E9;color:#765B35;font-size:13px;font-weight:700;white-space:nowrap}
+.orders-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.order-card{display:block;min-width:0;padding:18px 19px;border:1px solid #EEE3D7;border-radius:17px;background:linear-gradient(145deg,#FFFFFF,#FFFCF7);color:#40372F;text-decoration:none;box-shadow:0 4px 15px #76543B0B;transition:transform .18s,box-shadow .18s,border-color .18s}
+.order-card:hover{transform:translateY(-3px);border-color:#EBC9A9;box-shadow:0 10px 23px #76543B16}
+.order-card-top,.order-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.order-id{color:#928477;font-size:11px;font-weight:700;letter-spacing:.7px;overflow-wrap:anywhere}
+.order-status{padding:6px 10px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.order-status.delivered{background:#E8F4E7;color:#477B43}
+.order-status.cancelled{background:#FCEAE6;color:#B65B4D}
+.order-status.active{background:#FFF2D8;color:#98702E}
+.order-restaurant{margin:19px 0 17px;color:#40352B;font-size:18px;font-weight:750;overflow-wrap:anywhere}
+.order-card-bottom{padding-top:12px;border-top:1px solid #F0EAE2}
+.order-amount{color:#B66B43;font-size:19px}
+.order-view{color:#9A785B;font-size:12px;font-weight:650}
+.order-view span{font-size:16px;margin-left:3px}
+@media(max-width:700px){.orders-list{grid-template-columns:1fr}.orders-heading{padding:18px;align-items:flex-start}.order-card{padding:16px}}
+
+
+/* TWIGGY BILLS PREMIUM UI */
+
+/* TWIGGY BILLS PREMIUM UI */
+.bills-page{max-width:1120px;margin:0 auto;padding:8px 0 30px}
+.bills-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0 16px;padding:23px 25px;border:1px solid #F0DDC9;border-radius:20px;background:linear-gradient(110deg,#FFE8D9,#FFF4DE 58%,#FFF0E7);box-shadow:0 7px 24px #8B624010}
+.bills-heading h1{margin:0 0 5px;color:#49372B}
+.bills-heading p{margin:0}
+.bills-count{padding:9px 14px;border:1px solid #EED9B7;border-radius:20px;background:#FFF9E9;color:#765B35;font-size:13px;font-weight:700;white-space:nowrap}
+.bills-note{padding:12px 15px;margin:0 0 17px;border:1px solid #E9E2C9;border-radius:12px;background:#FFFBEF;color:#78663F;font-size:13px}
+.bills-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.bill-card{min-width:0;padding:18px 19px;border:1px solid #EEE3D7;border-radius:17px;background:linear-gradient(145deg,#FFFFFF,#FFFCF7);box-shadow:0 4px 15px #76543B0B;transition:transform .18s,box-shadow .18s,border-color .18s}
+.bill-card:hover{transform:translateY(-3px);border-color:#EBC9A9;box-shadow:0 10px 23px #76543B16}
+.bill-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.bill-id{font-size:12px;font-weight:750;color:#96775A;overflow-wrap:anywhere}
+.bill-order-status,.bill-payment-status{display:inline-block;padding:6px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.3px}
+.bill-order-status.delivered{background:#E8F4E7;color:#477B43}
+.bill-order-status.cancelled{background:#FCEAE6;color:#B65B4D}
+.bill-order-status.active{background:#FFF2D8;color:#98702E}
+.bill-card h3{margin:17px 0;color:#40352B;font-size:18px}
+.bill-breakdown{display:grid;gap:9px;padding:12px 0;border-top:1px solid #F0EAE2}
+.bill-breakdown>div,.bill-total{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bill-breakdown span,.bill-total span{color:#8C8074;font-size:13px}
+.bill-breakdown b{color:#5C5045;font-size:13px}
+.bill-total{padding:12px 0;border-top:1px dashed #E9DFD3}
+.bill-total strong{font-size:21px;color:#B66B43}
+.bill-payment{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px 0;border-top:1px solid #F0EAE2}
+.bill-method{padding:6px 10px;border:1px solid #EEE2D2;border-radius:9px;background:#FFF9EF;color:#725A40;font-size:11px;font-weight:750}
+.bill-payment-status.pending{background:#FFF1D8;color:#946A24}
+.bill-payment-status.paid{background:#E8F4E7;color:#477B43}
+.bill-payment-status.unknown{background:#F0EEEA;color:#756D64}
+.bill-details{display:block;margin-top:7px;padding:10px 12px;border:1px solid #F0DFCE;border-radius:10px;background:#FFF8EF;color:#966443;text-align:center;font-size:12px;font-weight:700;text-decoration:none}
+.bill-details:hover{background:#FFEBD9}
+@media(max-width:720px){.bills-grid{grid-template-columns:1fr}.bills-heading{padding:18px;align-items:flex-start}.bill-card{padding:16px}}
+
+
+/* TWIGGY SUPPORT PREMIUM UI */
+
+/* TWIGGY SUPPORT PREMIUM UI */
+.support-page{max-width:1050px;margin:0 auto;padding:8px 0 30px}
+.support-hero{display:flex;align-items:center;gap:20px;padding:26px 28px;margin:8px 0 20px;border:1px solid #F0DCC8;border-radius:22px;background:linear-gradient(110deg,#FFE6D7,#FFF3DC 58%,#FCE9DE);box-shadow:0 8px 25px #8B624010}
+.support-hero-icon{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:19px;background:#FFFFFFA8;color:#C77B53;font-size:30px;box-shadow:0 4px 14px #8B624014}
+.support-eyebrow{color:#A77850;font-size:10px;font-weight:800;letter-spacing:1.6px}
+.support-hero h1{margin:5px 0;color:#49372B;font-size:27px}
+.support-hero p{margin:0;color:#806B59;font-size:14px;line-height:1.6}
+.support-layout{display:grid;grid-template-columns:1fr 1fr;gap:17px;align-items:start}
+.support-compose,.support-history{min-width:0;padding:20px;border:1px solid #EEE3D7;border-radius:19px;background:linear-gradient(145deg,#FFFFFF,#FFFCF7);box-shadow:0 5px 18px #76543B0B}
+.support-section-title{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.support-section-title>span{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#FFF0E2;font-size:19px}
+.support-section-title h2{margin:0;color:#493B30;font-size:17px}
+.support-section-title p{margin:4px 0 0;color:#948477;font-size:12px}
+.support-form textarea{width:100%;min-height:140px;resize:vertical;padding:14px;border:1px solid #EDE1D5;border-radius:13px;background:#FFFCF8;color:#493B30;line-height:1.6;outline:none}
+.support-form textarea:focus{border-color:#E8B58F;box-shadow:0 0 0 3px #F9E7D8}
+.support-form-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px}
+.support-form-bottom>span{color:#A09285;font-size:11px}
+.support-form-bottom button{padding:10px 16px;border:0;border-radius:11px;background:linear-gradient(120deg,#F3BE9D,#F5D9A6);color:#59412D;font-weight:700}
+.support-form-bottom button:disabled{opacity:.6}
+.support-disclaimer{margin:14px 0 0;padding:11px 12px;border:1px solid #EEE6D6;border-radius:10px;background:#FFFAEF;color:#8A785B;font-size:11px;line-height:1.5}
+.support-message-list{display:grid;gap:10px;max-height:440px;overflow:auto}
+.support-message{padding:14px;border:1px solid #F0E4D7;border-radius:13px;background:linear-gradient(120deg,#FFF9F2,#FFFDF9)}
+.support-message-label{color:#B18A69;font-size:10px;font-weight:800;letter-spacing:1px}
+.support-message p{margin:8px 0 0;color:#51453A;font-size:13px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:760px){.support-layout{grid-template-columns:1fr}.support-hero{padding:20px;align-items:flex-start}.support-hero h1{font-size:23px}.support-compose,.support-history{padding:16px}}
+
+
+/* TWIGGY SETTINGS PREMIUM UI */
+
+/* TWIGGY SETTINGS PREMIUM UI */
+.settings-page{max-width:1000px;margin:0 auto;padding:8px 0 32px}
+.settings-hero{display:flex;align-items:center;gap:19px;margin:8px 0 22px;padding:25px 27px;border:1px solid #F0DCC8;border-radius:22px;background:linear-gradient(110deg,#FFE6D7,#FFF3DC 58%,#FCE9DE);box-shadow:0 8px 25px #8B624010}
+.settings-hero-icon{width:60px;height:60px;flex:0 0 60px;display:grid;place-items:center;border-radius:18px;background:#FFFFFFA8;font-size:27px;box-shadow:0 4px 14px #8B624014}
+.settings-eyebrow{color:#A77850;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.settings-hero h1{margin:5px 0;color:#49372B;font-size:27px}
+.settings-hero p{margin:0;color:#806B59;font-size:13px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.settings-card{display:flex;align-items:center;gap:14px;min-width:0;padding:18px;border:1px solid #EEE3D7;border-radius:17px;background:linear-gradient(145deg,#FFFFFF,#FFFCF7);color:#493B30;text-decoration:none;box-shadow:0 4px 15px #76543B0B;transition:transform .18s,box-shadow .18s,border-color .18s}
+.settings-card:hover{transform:translateY(-3px);border-color:#EBC9A9;box-shadow:0 9px 22px #76543B15}
+.settings-icon{width:47px;height:47px;flex:0 0 47px;display:grid;place-items:center;border-radius:14px;font-size:21px}
+.profile-setting .settings-icon{background:#FFF0E3}
+.diet-setting .settings-icon{background:#EAF4E5}
+.address-setting .settings-icon{background:#EAF1FC}
+.memory-setting .settings-icon{background:#F1ECFC}
+.group-setting .settings-icon{background:#FFF2D9}
+.settings-copy{display:grid;gap:5px;min-width:0}
+.settings-copy b{font-size:15px;color:#493B30}
+.settings-copy small{font-size:12px;line-height:1.4;color:#928477}
+.settings-arrow{margin-left:auto;color:#B78A67;font-size:20px}
+.settings-account{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:20px;padding:18px 20px;border:1px solid #EEE2D7;border-radius:16px;background:#FFFCF8}
+.settings-account b{color:#554639;font-size:14px}
+.settings-account p{margin:5px 0 0;color:#948477;font-size:12px}
+.settings-account button{padding:10px 16px;border:1px solid #EBCBC0;border-radius:10px;background:#FFF0EC;color:#B65B4D;font-weight:700}
+.settings-account button:hover{background:#FCE4DD}
+@media(max-width:650px){.settings-grid{grid-template-columns:1fr}.settings-hero{padding:19px}.settings-account{align-items:flex-start;flex-direction:column}.settings-account button{width:100%}}
+
+
+/* TWIGGY NOTIFICATIONS PREMIUM UI */
+
+/* TWIGGY NOTIFICATIONS PREMIUM UI */
+.notifications-page{max-width:1050px;margin:0 auto;padding:8px 0 32px}
+.notifications-hero{display:flex;align-items:center;gap:19px;margin:8px 0 19px;padding:25px 27px;border:1px solid #F0DCC8;border-radius:22px;background:linear-gradient(110deg,#FFE6D7,#FFF3DC 58%,#FCE9DE);box-shadow:0 8px 25px #8B624010}
+.notifications-hero-icon{width:60px;height:60px;flex:0 0 60px;display:grid;place-items:center;border-radius:18px;background:#FFFFFFA8;font-size:27px}
+.notifications-eyebrow{color:#A77850;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.notifications-hero h1{margin:5px 0;color:#49372B;font-size:27px}
+.notifications-hero p{margin:0;color:#806B59;font-size:13px;line-height:1.6}
+.notification-settings,.notification-history{padding:20px;margin-bottom:17px;border:1px solid #EEE3D7;border-radius:19px;background:linear-gradient(145deg,#FFFFFF,#FFFCF7);box-shadow:0 5px 18px #76543B0B}
+.notification-section-title{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.notification-section-title>span:first-child{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;background:#FFF0E2;font-size:19px}
+.notification-section-title h2{margin:0;color:#493B30;font-size:17px}
+.notification-section-title p{margin:4px 0 0;color:#948477;font-size:12px}
+.notification-server{display:flex;align-items:flex-start;gap:9px;padding:12px 13px;margin-bottom:17px;border-radius:11px;font-size:12px;line-height:1.5}
+.notification-server.not-configured{background:#FFF7E8;border:1px solid #F0E2C5;color:#886A37}
+.notification-server.configured{background:#EDF6E9;border:1px solid #D9E9D2;color:#527A48}
+.notification-server-dot{width:8px;height:8px;flex:0 0 8px;margin-top:4px;border-radius:50%;background:#C99A48}
+.notification-server.configured .notification-server-dot{background:#6B9A5B}
+.notification-form{display:grid;gap:12px}
+.notification-field-label{color:#655448;font-size:12px;font-weight:700}
+.notification-form>input{width:100%;padding:12px 13px;border:1px solid #EDE1D5;border-radius:11px;background:#FFFCF8;color:#493B30;outline:none}
+.notification-form>input:focus{border-color:#E8B58F;box-shadow:0 0 0 3px #F9E7D8}
+.notification-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0}
+.notification-option{display:flex;align-items:center;gap:9px;min-width:0;padding:13px 11px;border:1px solid #EEE3D7;border-radius:12px;background:#FFFCF8;cursor:pointer}
+.notification-option-icon{font-size:19px}
+.notification-option>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.notification-option b{color:#554639;font-size:13px}
+.notification-option small{color:#97897C;font-size:10px;line-height:1.4}
+.notification-option input,.notification-consent input{accent-color:#D98B61}
+.notification-consent{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:10px;background:#FFF8EF;color:#76634F;font-size:12px}
+.notification-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:3px}
+.notification-actions button{padding:10px 15px;border-radius:10px;font-size:12px;font-weight:700}
+.notification-actions button[type=submit]{border:1px solid #E8C7A7;background:linear-gradient(120deg,#F3BE9D,#F5D9A6);color:#59412D}
+.notification-actions button.ghost{border:1px solid #EDE1D5;background:#FFFFFF;color:#705C49}
+.notification-footnote{margin:13px 0 0;color:#97897C;font-size:11px;line-height:1.5}
+.notification-history .notification-section-title{margin-bottom:13px}
+.notification-total{margin-left:auto;padding:7px 11px;border:1px solid #EED9B7;border-radius:20px;background:#FFF9E9;color:#765B35;font-size:11px;font-weight:700;white-space:nowrap}
+.notification-order-list{display:grid;gap:9px;max-height:520px;overflow:auto}
+.notification-order{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 13px;border:1px solid #F0E7DC;border-radius:12px;background:linear-gradient(110deg,#FFFCF8,#FFFFFF);text-decoration:none;transition:border-color .18s,transform .18s}
+.notification-order:hover{border-color:#EBC9A9;transform:translateY(-1px)}
+.notification-order-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#EDF5E9;color:#54814A;font-weight:800}
+.notification-order-copy{display:grid;gap:4px;min-width:0;flex:1}
+.notification-order-copy b{color:#514337;font-size:13px;overflow-wrap:anywhere}
+.notification-order-copy small{color:#9A8C80;font-size:10px;overflow-wrap:anywhere}
+.notification-order-status{padding:6px 9px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.notification-order-status.delivered{background:#E8F4E7;color:#477B43}
+.notification-order-status.cancelled{background:#FCEAE6;color:#B65B4D}
+.notification-order-status.active{background:#FFF2D8;color:#98702E}
+@media(max-width:720px){.notification-options{grid-template-columns:1fr}.notifications-hero{padding:19px;align-items:flex-start}.notification-settings,.notification-history{padding:16px}.notification-actions button{flex:1}.notification-order{gap:8px}}
+
+
+/* TWIGGY GROUP CREATE PREMIUM UI */
+
+/* TWIGGY GROUP CREATE PREMIUM UI */
+.group-create-page{max-width:1050px;margin:0 auto;padding:8px 0 32px}
+.group-create-hero{display:flex;align-items:center;gap:19px;margin:8px 0 20px;padding:26px 28px;border:1px solid #F0DCC8;border-radius:22px;background:linear-gradient(110deg,#FFE6D7,#FFF3DC 58%,#FCE9DE);box-shadow:0 8px 25px #8B624010}
+.group-create-hero-icon{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:19px;background:#FFFFFFA8;font-size:29px}
+.group-create-eyebrow{color:#A77850;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.group-create-hero h1{margin:5px 0;color:#49372B;font-size:27px}
+.group-create-hero p{max-width:650px;margin:0;color:#806B59;font-size:13px;line-height:1.7}
+.group-create-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:17px;align-items:stretch}
+.group-create-card,.group-create-aside{min-width:0;padding:22px;border:1px solid #EEE3D7;border-radius:19px;background:linear-gradient(145deg,#FFFFFF,#FFFCF7);box-shadow:0 5px 18px #76543B0B}
+.group-create-title{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.group-create-title>span{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#FFF0E2;font-size:20px}
+.group-create-title h2{margin:0;color:#493B30;font-size:18px}
+.group-create-title p{margin:4px 0 0;color:#948477;font-size:12px}
+.group-create-form{display:grid;gap:12px}
+.group-create-form>label{margin-top:4px;color:#655448;font-size:13px;font-weight:700}
+.group-create-form>label span{margin-left:6px;color:#A09285;font-size:11px;font-weight:400}
+.group-budget-wrap{display:flex;align-items:center;gap:8px;padding:0 13px;border:1px solid #EDE1D5;border-radius:11px;background:#FFFCF8}
+.group-budget-wrap>span{color:#B47B54;font-size:16px;font-weight:700}
+.group-budget-wrap input{width:100%;min-width:0;padding:12px 0;border:0;outline:none;background:transparent;color:#493B30}
+.group-expiry-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.group-expiry-option{display:grid;justify-items:center;gap:6px;padding:14px 8px;border:1px solid #EEE3D7;border-radius:12px;background:#FFFCF8;cursor:pointer}
+.group-expiry-option:has(input:checked){border-color:#E5B991;background:#FFF3E7;box-shadow:0 0 0 2px #F9E9DA}
+.group-expiry-option input{accent-color:#D98B61}
+.group-expiry-time{color:#554639;font-size:14px;font-weight:750}
+.group-expiry-option small{color:#97897C;font-size:10px}
+.group-create-button{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;padding:13px 17px;border:1px solid #E8C7A7;border-radius:11px;background:linear-gradient(120deg,#F3BE9D,#F5D9A6);color:#59412D;font-size:14px;font-weight:750;cursor:pointer}
+.group-create-button span{font-size:18px}
+.group-create-button:disabled{opacity:.65;cursor:wait}
+.group-create-aside{background:linear-gradient(145deg,#FFF8EA,#FFF0E5);border-color:#F0E1CE}
+.group-aside-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#FFFFFFB8;font-size:23px}
+.group-create-aside h3{margin:16px 0 7px;color:#514032;font-size:17px}
+.group-create-aside>p{margin:0 0 18px;color:#897563;font-size:12px;line-height:1.7}
+.group-benefit{display:flex;align-items:flex-start;gap:9px;margin:12px 0;color:#695744;font-size:12px;line-height:1.5}
+.group-benefit>span:first-child{width:19px;height:19px;flex:0 0 19px;display:grid;place-items:center;border-radius:50%;background:#E8F2E3;color:#54814A;font-size:11px;font-weight:800}
+.group-aside-note{margin-top:18px;padding:11px 12px;border:1px solid #EDE1CD;border-radius:10px;background:#FFFFFFA0;color:#8A745B;font-size:11px;line-height:1.5}
+@media(max-width:760px){.group-create-layout{grid-template-columns:1fr}.group-create-hero{padding:19px;align-items:flex-start}.group-create-card,.group-create-aside{padding:17px}}
+@media(max-width:390px){.group-expiry-options{gap:6px}.group-expiry-option{padding:12px 4px}}
+
+
+
+
+/* TWIGGY GENIE SINGLE SCREEN LAYOUT */
+@media (min-width:861px) and (min-height:650px){
+  body:has(.genie){overflow:hidden}
+  main:has(.genie){
+    height:calc(100vh - 70px);
+    overflow-y:auto;
+    padding-bottom:12px;
+  }
+  .genie{
+    height:auto;
+    min-height:0;
+    grid-template-rows:auto minmax(0,1fr);
+    gap:9px;
+    margin-top:6px;
+    overflow:visible;
+  }
+  .genie::before{
+    padding:9px 17px;
+    font-size:14px;
+    line-height:1.4;
+  }
+  .genie>section,.genie>aside#cp{
+    min-height:0;
+    padding:10px;
+  }
+  #log{
+    height:clamp(180px,38vh,310px);
+    min-height:180px;
+    max-height:310px;
+    overflow-y:auto;
+    padding:10px;
+  }
+  .genie section>.row{gap:6px;margin-top:7px}
+  .genie button{min-height:33px;padding:6px 9px}
+  .genie form#f{margin-top:7px;padding:5px}
+}
+
 </style>
 <header><button class="burger ghost" id=bg aria-label=Menu>☰</button><a class=logo href="#/">Twiggy <i>Genie</i></a><nav id=nav></nav>
 <div class=tools><input id=hs placeholder="Search food" aria-label=Search><a href="#/notifications" id=nt>Alerts</a><a href="#/cart" id=ct>Cart</a><a class=av id=av href="#/profile">?</a></div></header>
@@ -286,7 +982,7 @@ const card=d=>`<div class=card>${pic(d.image_key,d.name)}<div>${dot(d)}<a href="
 const rcard=r=>`<a class=card href="#/restaurant/${E(r.id)}" style="display:block">${pic(r.image_key,r.name)}<b>${E(r.name)}</b><div class=m>${E(r.cuisine)} · ★${r.rating} · ${'₹'.repeat(r.price_band)}</div><div class=m>${r.is_open?'Open':'Closed: cannot take orders'}</div></a>`;
 const groupCard=`<a class=card href="#/group" style="display:block"><b>Group order</b><div class=m>Share a link so friends add their own items</div></a>`;
 const CITIES=['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'];
-function drawSg(sg){const w=sg.weather,fc=w.forecast;$('#sg').innerHTML=`<h3>Suggested for ${E(sg.meal)} in ${E(sg.city)}</h3><div class=row style="justify-content:flex-start"><select id=sc aria-label=City>${CITIES.map(c=>`<option ${c==sg.city?'selected':''}>${c}`).join('')}</select><button class=ghost id=gl>Use my location</button></div><p class=m>${w.available?`Weather: ${E(w.summary)}, ${w.temp_c}°C${fc?` · next hours: up to ${fc.max_temp_c}°C, ${Math.round(fc.rain_chance*100)}% rain chance`:''} · source ${E(w.source)} · updated ${new Date(w.fetched_at*1000).toLocaleTimeString()}${w.stale?' · OLD DATA: '+E(w.reason):''}`:'Weather-aware picks are off: '+E(w.reason)} Dishes come from restaurants in the chosen city.</p><div class=grid>${sg.dishes.map(card).join('')||empty('No matching dishes are open right now.')}</div>`;
+function drawSg(sg){const w=sg.weather,fc=w.forecast;$('#sg').innerHTML=`<h3>Suggested for ${E(sg.meal)} in ${E(sg.city)}</h3><div class=row style="justify-content:flex-start"><select id=sc aria-label=City>${CITIES.map(c=>`<option ${c==sg.city?'selected':''}>${c}`).join('')}</select><button class=ghost id=gl>Use my location</button></div><p class=m>${w.available?`Weather: ${E(w.summary)}, ${w.temp_c}°C${fc?` · next hours: up to ${fc.max_temp_c}°C, ${Math.round(fc.rain_chance*100)}% rain chance`:''} · source ${E(w.source)} · updated ${new Date(w.fetched_at*1000).toLocaleTimeString()}${w.stale?' · OLD DATA: '+E(w.reason):''}`:'Weather-aware picks are off: '+E(w.reason)} Dishes come from restaurants in the chosen city.</p><div class=grid>${sg.dishes.map(d=>`<div class="card dash-dish-card">${pic(d.image_key,d.name)}<div><a href="#/dish/${E(d.id)}"><b>${E(d.name)}</b></a></div><div class="row"><span class="m">★${E(d.rating??'—')}</span><span class="m">${d.estimated_eta_minutes?E(d.estimated_eta_minutes):'—'} min</span><b>${money(d.price)}</b></div><div class="row"><button data-add="${E(d.id)}">Add to cart</button><button class=ghost data-fav="${E(d.id)}">Favourite</button></div></div>`).join('')||empty('No matching dishes are open right now.')}</div>`;
 $('#sc').onchange=async e=>{try{drawSg(await api('GET','/api/suggestions?city='+encodeURIComponent(e.target.value)))}catch(x){toast(x.message,1)}};
 $('#gl').onclick=()=>{if(!navigator.geolocation)return toast('Location is not supported in this browser. Pick a city instead.',1);navigator.geolocation.getCurrentPosition(async p=>{try{drawSg(await api('GET',`/api/suggestions?lat=${p.coords.latitude}&lon=${p.coords.longitude}`))}catch(x){toast(x.message,1)}},e=>toast(e.code==1?'Location permission denied. Pick a city instead.':'Could not get your location. Pick a city instead.',1),{timeout:8000})}}
 const NAV=[['','Dashboard'],['genie','Genie AI'],['explore','Explore Food'],['restaurants','Restaurants'],['favourites','Favourites'],['orders','Order History'],['bills','Bills'],['support','Support'],['settings','Settings']];
@@ -458,7 +1154,26 @@ P.cart=async()=>{v.innerHTML='<h1>Cart</h1><div class=box id=cb></div>';await ca
 P.checkout=async()=>{v.innerHTML='<h1>Checkout</h1><div id=co>Preparing preview…</div>';try{const c=await api('POST','/api/checkout/preview'),hi=c.total>2000;$('#co').innerHTML=`<div class=box>${c.items.map(i=>`<div class=row><span>${E(i.name)} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}<hr><div class=row><span>Subtotal</span><span>${money(c.subtotal)}</span></div><div class=row><span>Delivery</span><span>${money(c.delivery_fee)}</span></div><div class=row><span>Tax</span><span>${money(c.tax)}</span></div><div class=row><b>Total</b><b>${money(c.total)}</b></div><p class=m>${E(c.restaurant)} · ETA about ${c.estimated_eta_minutes} min (estimate). This preview expires in ${c.expires_in_seconds/60} minutes. Select Cash on Delivery below. UPI and Card payments are not enabled; no online payment will be charged.</p><div class=box><b>Payment method</b><p><label><input type=radio name=payment_method value=COD checked> Cash on Delivery</label></p><p class=m>Pay when your order is delivered. Payment remains pending until collected.</p></div><p class=m></p>${hi?'<p class=err>Orders above ₹2,000 need your account password.</p><div class=row style="justify-content:flex-start"><input id=pw type=password placeholder=Password><button class=ghost id=ap>Approve</button></div>':''}<div class=row><a href="#/cart">Back to cart</a><button id=pl ${hi?'disabled':''}>Place order</button></div></div>`;
 if(hi)$('#ap').onclick=async()=>{try{await api('POST','/api/approve',{confirmation_id:c.confirmation_id,password:$('#pw').value});$('#pl').disabled=false;toast('Approved')}catch(x){toast(x.message,1)}};
 $('#pl').onclick=async()=>{try{const o=await api('POST','/api/orders',{confirmation_id:c.confirmation_id,payment_method:document.querySelector('input[name=payment_method]:checked')?.value||'COD'});toast('Order placed');location.hash='#/order/'+o.order_id}catch(x){toast(x.message,1)}}}catch(x){$('#co').innerHTML=`<p class=err>${E(x.message)}</p><a href="#/cart">Back to cart</a>`}};
-P.orders=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Order History</h1>${o.map(x=>`<a class=box style="display:block;margin:8px 0" href="#/order/${x.order_id}">${x.order_id} · ${E(x.order.restaurant)} · ${money(x.order.total)} · <b>${x.status}</b></a>`).join('')||empty('You have not placed any orders yet.')}`};
+P.orders=async()=>{
+const o=await api('GET','/api/orders');
+v.innerHTML=`<div class="orders-page">
+<div class="orders-heading">
+<div><h1>Order History</h1><p class="m">Your food journey, all in one place.</p></div>
+<div class="orders-count">${o.length} orders</div>
+</div>
+<div class="orders-list">${o.map(x=>`<a class="order-card" href="#/order/${E(x.order_id)}">
+<div class="order-card-top">
+<span class="order-id">ORDER #${E(x.order_id)}</span>
+<span class="order-status ${x.status==='DELIVERED'?'delivered':x.status==='CANCELLED'?'cancelled':'active'}">${E(x.status.replace(/_/g,' '))}</span>
+</div>
+<div class="order-restaurant">${E(x.order.restaurant)}</div>
+<div class="order-card-bottom">
+<strong class="order-amount">${money(x.order.total)}</strong>
+<span class="order-view">View order details <span aria-hidden="true">→</span></span>
+</div>
+</a>`).join('')||empty('You have not placed any orders yet.')}</div>
+</div>`;
+};
 const STEPS=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
 P.order=async id=>{
 let map=null,markers={};
@@ -526,15 +1241,132 @@ if(['DELIVERED','CANCELLED'].includes(o.status))clearInterval(timer);
 };
 await draw();
 timer=setInterval(()=>draw().catch(x=>console.error('Order refresh failed:',x)),5000);
-};P.bills=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Bills and Payments</h1><p class=m>COD payments remain pending until the amount is actually collected.</p>${o.length?`<table><tr><th>Order<th>Restaurant<th>Subtotal<th>Delivery<th>Tax<th>Total<th>Method<th>Payment status<th>Order status</tr>${o.map(x=>`<tr><td><a href="#/order/${x.order_id}">${x.order_id}</a><td>${E(x.order.restaurant)}<td>${money(x.order.subtotal)}<td>${money(x.order.delivery_fee)}<td>${money(x.order.tax)}<td>${money(x.order.total)}<td>${E(x.order.payment_method||'Not recorded')}<td>${E(x.order.payment_status||'Not recorded')}<td>${x.status}</tr>`).join('')}</table>`:empty('No bills yet.')}`};
-P.notifications=async()=>{const [o,ns]=await Promise.all([api('GET','/api/orders'),api('GET','/api/notifications/settings')]),S=ns.settings;v.innerHTML=`<h1>Notifications</h1><p class=m>Order status updates in the app, plus optional SMS, WhatsApp or call alerts to a number you choose.</p><div class=box><b>Message alerts</b><p class=m>${ns.twilio_configured?'Messaging is configured on this server.':'Messaging is not configured on this server, so nothing will be sent.'} ${E(ns.note)}</p><form id=nf class=col><input name=phone placeholder="+919876543210" value="${E(S.phone)}"><label><input type=checkbox name=sms ${S.sms?'checked':''}> SMS</label><label><input type=checkbox name=whatsapp ${S.whatsapp?'checked':''}> WhatsApp</label><label><input type=checkbox name=voice ${S.voice?'checked':''}> Calls for out-for-delivery and delivered</label><label><input type=checkbox name=consent ${S.consent_at?'checked':''}> I agree to receive these messages</label><div class=row style="justify-content:flex-start"><button>Save</button><button type=button class=ghost id=nt2>Send test SMS</button><button type=button class=ghost id=no>Opt out of all</button></div></form></div><h3>Order updates</h3>${o.map(x=>`<div class=box style="margin:8px 0">Order ${x.order_id} from ${E(x.order.restaurant)} is <b>${x.status.replace(/_/g,' ')}</b>.</div>`).join('')||empty('No notifications.')}`;
+};P.bills=async()=>{
+const o=await api('GET','/api/orders');
+v.innerHTML=`<div class="bills-page">
+<div class="bills-heading">
+<div><h1>Bills and Payments</h1><p class="m">Your order bills and payment records in one place.</p></div>
+<div class="bills-count">${o.length} bills</div>
+</div>
+<p class="bills-note">COD payments remain pending until the amount is actually collected.</p>
+<div class="bills-grid">${o.map(x=>`<article class="bill-card">
+<div class="bill-top">
+<a class="bill-id" href="#/order/${E(x.order_id)}">#${E(x.order_id)}</a>
+<span class="bill-order-status ${x.status==='DELIVERED'?'delivered':x.status==='CANCELLED'?'cancelled':'active'}">${E(x.status.replace(/_/g,' '))}</span>
+</div>
+<h3>${E(x.order.restaurant)}</h3>
+<div class="bill-breakdown">
+<div><span>Subtotal</span><b>${money(x.order.subtotal)}</b></div>
+<div><span>Delivery</span><b>${money(x.order.delivery_fee)}</b></div>
+<div><span>Tax</span><b>${money(x.order.tax)}</b></div>
+</div>
+<div class="bill-total"><span>Total amount</span><strong>${money(x.order.total)}</strong></div>
+<div class="bill-payment">
+<span class="bill-method">${E(x.order.payment_method||'Not recorded')}</span>
+<span class="bill-payment-status ${x.order.payment_status==='PENDING_COLLECTION'?'pending':x.order.payment_status==='PAID'?'paid':'unknown'}">${E(x.order.payment_status||'Not recorded')}</span>
+</div>
+<a class="bill-details" href="#/order/${E(x.order_id)}">View bill details →</a>
+</article>`).join('')||empty('No bills yet.')}</div>
+</div>`;
+};
+P.notifications=async()=>{
+const [o,ns]=await Promise.all([api('GET','/api/orders'),api('GET','/api/notifications/settings')]),S=ns.settings;
+v.innerHTML=`<div class="notifications-page">
+<div class="notifications-hero"><div class="notifications-hero-icon">🔔</div><div><span class="notifications-eyebrow">STAY IN THE LOOP</span><h1>Notifications</h1><p>Keep track of your orders and choose how you want to receive updates.</p></div></div>
+<section class="notification-settings">
+<div class="notification-section-title"><span>📱</span><div><h2>Message alerts</h2><p>Choose which updates you'd like to receive.</p></div></div>
+<div class="notification-server ${ns.twilio_configured?'configured':'not-configured'}"><span class="notification-server-dot"></span><span>${ns.twilio_configured?'Messaging is configured on this server.':'Messaging is not configured on this server, so nothing will be sent.'} ${E(ns.note)}</span></div>
+<form id=nf class="notification-form">
+<label class="notification-field-label" for="notification-phone">Mobile number</label>
+<input id="notification-phone" name=phone type=tel placeholder="+919876543210" value="${E(S.phone)}">
+<div class="notification-options">
+<label class="notification-option"><span class="notification-option-icon">💬</span><span><b>SMS</b><small>Receive text message alerts</small></span><input type=checkbox name=sms ${S.sms?'checked':''}></label>
+<label class="notification-option"><span class="notification-option-icon">🟢</span><span><b>WhatsApp</b><small>Receive WhatsApp notifications</small></span><input type=checkbox name=whatsapp ${S.whatsapp?'checked':''}></label>
+<label class="notification-option"><span class="notification-option-icon">📞</span><span><b>Voice calls</b><small>For out-for-delivery and delivered orders</small></span><input type=checkbox name=voice ${S.voice?'checked':''}></label>
+</div>
+<label class="notification-consent"><input type=checkbox name=consent ${S.consent_at?'checked':''}><span>I agree to receive these messages on the number provided.</span></label>
+<div class="notification-actions"><button type=submit>Save preferences</button><button type=button class=ghost id=nt2>Send test SMS</button><button type=button class=ghost id=no>Opt out of all</button></div>
+</form>
+<p class="notification-footnote">Messages are sent only to the number you opted in. Reply STOP to unsubscribe.</p>
+</section>
+<section class="notification-history">
+<div class="notification-section-title"><span>🧾</span><div><h2>Order updates</h2><p>Your recent order activity.</p></div><span class="notification-total">${o.length} orders</span></div>
+<div class="notification-order-list">${o.map(x=>`<a class="notification-order" href="#/order/${E(x.order_id)}"><span class="notification-order-icon">${x.status==='DELIVERED'?'✓':x.status==='CANCELLED'?'×':'•'}</span><span class="notification-order-copy"><b>${E(x.order.restaurant)}</b><small>Order ${E(x.order_id)}</small></span><span class="notification-order-status ${x.status==='DELIVERED'?'delivered':x.status==='CANCELLED'?'cancelled':'active'}">${E(x.status.replace(/_/g,' '))}</span></a>`).join('')||empty('No notifications.')}</div>
+</section>
+</div>`;
 $('#nf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('PUT','/api/notifications/settings',{phone:f.get('phone'),sms:f.has('sms'),whatsapp:f.has('whatsapp'),voice:f.has('voice'),consent:f.has('consent')});toast('Saved')}catch(x){toast(x.message,1)}};
 $('#nt2').onclick=async()=>{try{const r=await api('POST','/api/notifications/test',{channel:'sms'});toast(r.sent?'Accepted by Twilio; delivery not confirmed':'Not sent: '+(r.reason||r.error),!r.sent)}catch(x){toast(x.message,1)}};
-$('#no').onclick=async()=>{await api('DELETE','/api/notifications/settings');toast('Opted out');P.notifications()}};
-P.support=async()=>{const t=await api('GET','/api/support');v.innerHTML=`<h1>Support</h1><form id=f class=col><textarea name=message rows=4 maxlength=1000 required placeholder="How can we help?"></textarea><button>Send message</button></form><p class=m>Messages are saved to your account. There is no automated reply or live agent yet.</p><h3>Your messages</h3>${t.map(x=>`<div class=box style="margin:6px 0">${E(x.message)}</div>`).join('')||empty('No messages sent.')}`;$('#f').onsubmit=async e=>{e.preventDefault();try{await api('POST','/api/support',Object.fromEntries(new FormData(e.target)));toast('Message saved');P.support()}catch(x){toast(x.message,1)}}};
+$('#no').onclick=async()=>{await api('DELETE','/api/notifications/settings');toast('Opted out');P.notifications()};
+};P.support=async()=>{
+const t=await api('GET','/api/support');
+v.innerHTML=`<div class="support-page">
+<div class="support-hero">
+<div class="support-hero-icon">✦</div>
+<div><span class="support-eyebrow">TWIGGY GENIE CARE</span><h1>How can we help?</h1><p>We're here to listen. Send us a message and keep track of what you've shared.</p></div>
+</div>
+<div class="support-layout">
+<section class="support-compose">
+<div class="support-section-title"><span>✉️</span><div><h2>Send us a message</h2><p>Tell us what's on your mind.</p></div></div>
+<form id=f class="support-form">
+<textarea name=message rows=5 maxlength=1000 required placeholder="Write your message here..."></textarea>
+<div class="support-form-bottom"><span>Maximum 1,000 characters</span><button type=submit>Send message →</button></div>
+</form>
+<p class="support-disclaimer">Messages are saved to your account. There is no automated reply or live agent yet.</p>
+</section>
+<section class="support-history">
+<div class="support-section-title"><span>💬</span><div><h2>Your messages</h2><p>${t.length} saved messages</p></div></div>
+<div class="support-message-list">${t.map((x,i)=>`<article class="support-message"><div class="support-message-label">MESSAGE ${t.length-i}</div><p>${E(x.message)}</p></article>`).join('')||empty('No messages sent yet. Your messages will appear here.')}</div>
+</section>
+</div>
+</div>`;
+$('#f').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;b.textContent='Sending…';try{await api('POST','/api/support',Object.fromEntries(new FormData(e.target)));toast('Message saved');P.support()}catch(x){toast(x.message,1);b.disabled=false;b.textContent='Send message →'}};
+};
 const AL=['peanut','tree_nut','shellfish','dairy','gluten','soy','egg'];
 async function save(b){try{await api('PUT','/api/profile',b);toast('Saved');badge();setAv()}catch(x){toast(x.message,1)}}
-P.profile=async()=>{const p=await api('GET','/api/profile');v.innerHTML=`<h1>Profile</h1><form id=f class=col><input name=name placeholder=Name value="${E(p.name||'')}"><select name=city>${['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'].map(c=>`<option ${c==p.city?'selected':''}>${c}`).join('')}</select><button>Save</button></form><p><a href="#/addresses"><u>Addresses</u></a> · <a href="#/diet"><u>Diet and allergens</u></a></p>`;$('#f').onsubmit=e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.target)))}};
+P.profile=async()=>{
+const p=await api('GET','/api/profile');
+const allergens=Array.isArray(p.allergens)?p.allergens:[];
+const cities=['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'];
+v.innerHTML=`<section class="profile-modal profile-page">
+<div class="profile-head"><h2>Your profile</h2><a class="profile-close" href="#/" aria-label="Close" style="display:grid;place-items:center;text-decoration:none">×</a></div>
+<form id="profile-page-form" class="profile-form">
+<label>Full name<input name="name" maxlength="60" placeholder="Enter your name" value="${E(p.name||'')}"></label>
+<label>City<select name="city">${cities.map(c=>`<option value="${c}" ${c===p.city?'selected':''}>${c}</option>`).join('')}</select></label>
+<div class="profile-section">
+<label>Dietary preference</label>
+<select name="diet">${[['veg','Vegetarian'],['nonveg','Non-vegetarian'],['jain','Jain'],['eggetarian','Eggetarian']].map(([k,n])=>`<option value="${k}" ${k===(p.diet||'veg')?'selected':''}>${n}</option>`).join('')}</select>
+</div>
+<div class="profile-section">
+<label>Allergens to avoid</label>
+<div class="profile-allergens">${AL.map(a=>`<label><input type="checkbox" name="allergen" value="${a}" ${allergens.includes(a)?'checked':''}>${a.replace('_',' ')}</label>`).join('')}</div>
+</div>
+<div class="profile-section">
+<label>Default budget (₹)<input name="budget" type="number" min="1" placeholder="No default budget" value="${p.budget||''}"></label>
+</div>
+<div class="profile-section">
+<label>Delivery address</label>
+<a class="profile-address-link" href="#/addresses">Manage delivery addresses →</a>
+</div>
+<div id="profile-page-error" class="profile-error" hidden></div>
+<div class="profile-actions"><button class="profile-save" type="submit">Save preferences</button><button class="profile-logout" type="button" id="profile-page-logout">Log out</button></div>
+</form></section>`;
+const form=$('#profile-page-form');
+form.onsubmit=async e=>{
+e.preventDefault();
+const f=new FormData(form);
+const budget=f.get('budget');
+try{
+await save({name:f.get('name'),city:f.get('city'),diet:f.get('diet'),allergens:f.getAll('allergen'),budget:budget?Number(budget):null});
+}catch(x){
+const err=$('#profile-page-error');err.hidden=false;err.textContent=x.message||'Could not save profile.';
+}
+};
+$('#profile-page-logout').onclick=async()=>{
+if(!confirm('Are you sure you want to log out?'))return;
+try{await api('POST','/api/logout')}catch{}
+delete localStorage.T;sessionStorage.removeItem('T');T=null;location.hash='#/login';
+};
+};
 P.diet=async()=>{const p=await api('GET','/api/profile');v.innerHTML=`<h1>Dietary Preferences and Allergens</h1><form id=f class=col><select name=diet>${[['veg','Vegetarian'],['nonveg','Non-vegetarian'],['jain','Jain'],['eggetarian','Eggetarian']].map(([k,n])=>`<option value=${k} ${k==p.diet?'selected':''}>${n}`).join('')}</select><div>${AL.map(a=>`<label style="display:block"><input type=checkbox name=al value=${a} ${p.allergens.includes(a)?'checked':''}> ${a.replace('_',' ')}</label>`).join('')}</div><input name=budget type=number min=1 placeholder="Default budget in ₹ (blank for none)" value="${p.budget||''}"><button>Save</button></form><p class=m>${p.chat_budget?'A budget of '+money(p.chat_budget)+' from chat is active; saving here replaces it.':''} Jain is stricter than vegetarian. Allergens are checked on the server for every dish.</p>`;$('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);save({diet:f.get('diet'),allergens:f.getAll('al'),budget:f.get('budget')?+f.get('budget'):null})}};
 P.addresses=async()=>{
 const [a,profile]=await Promise.all([
@@ -632,14 +1464,54 @@ P.addresses();
 }catch(x){toast(x.message,1)}
 });
 };
-P.settings=async()=>{v.innerHTML=`<h1>Settings</h1><div class=grid><a class=card href="#/profile"><b>Profile</b><div class=m>Name and city</div></a><a class=card href="#/diet"><b>Diet and allergens</b><div class=m>Preferences and budget</div></a><a class=card href="#/addresses"><b>Addresses</b></a><a class=card href="#/memory"><b>Preference memory</b></a><a class=card href="#/group"><b>Group order</b></a></div><p class=m>Sessions last 7 days.</p><button id=lo>Log out</button>`;$('#lo').onclick=async()=>{try{await api('POST','/api/logout')}catch{}delete localStorage.T;sessionStorage.removeItem('T');T=null;location.hash='#/login'}};
+P.settings=async()=>{
+v.innerHTML=`<div class="settings-page">
+<div class="settings-hero"><div class="settings-hero-icon">⚙️</div><div><span class="settings-eyebrow">PERSONALIZE YOUR EXPERIENCE</span><h1>Settings</h1><p>Manage your profile, food preferences and account.</p></div></div>
+<div class="settings-grid">
+<a class="settings-card profile-setting" href="#/profile"><span class="settings-icon">👤</span><span class="settings-copy"><b>Profile</b><small>Manage your name and city</small></span><span class="settings-arrow">→</span></a>
+<a class="settings-card diet-setting" href="#/diet"><span class="settings-icon">🥗</span><span class="settings-copy"><b>Diet and allergens</b><small>Preferences, dietary needs and budget</small></span><span class="settings-arrow">→</span></a>
+<a class="settings-card address-setting" href="#/addresses"><span class="settings-icon">📍</span><span class="settings-copy"><b>Addresses</b><small>Manage your delivery locations</small></span><span class="settings-arrow">→</span></a>
+<a class="settings-card memory-setting" href="#/memory"><span class="settings-icon">🧠</span><span class="settings-copy"><b>Preference memory</b><small>Control your saved food preferences</small></span><span class="settings-arrow">→</span></a>
+<a class="settings-card group-setting" href="#/group"><span class="settings-icon">👥</span><span class="settings-copy"><b>Group order</b><small>Order food together with others</small></span><span class="settings-arrow">→</span></a>
+</div>
+<div class="settings-account"><div><b>Account security</b><p>Sessions last 7 days.</p></div><button id=lo type=button>Log out ↗</button></div>
+</div>`;
+$('#lo').onclick=async()=>{try{await api('POST','/api/logout')}catch{}delete localStorage.T;sessionStorage.removeItem('T');T=null;location.hash='#/login'};
+};
 P.memory=async()=>{const [m,rs]=await Promise.all([api('GET','/api/memory'),api('GET','/api/restaurants')]),M=m.memory,L=m.learned,cu=[...new Set(rs.map(r=>r.cuisine))].sort();
 v.innerHTML=`<h1>Preference memory</h1><p class=m>${E(m.note)} Nothing is learned or saved unless you press Save.</p><form id=f class=col><label><input type=checkbox name=enabled ${M.enabled?'checked':''}> Use my saved preferences to order suggestions</label><div>${cu.map(c=>`<label style="display:block"><input type=checkbox name=c value="${E(c)}" ${M.cuisines.includes(c)?'checked':''}> ${E(c)}</label>`).join('')}</div><select name=spice><option value="">No spice preference${[1,2,3,4,5].map(n=>`<option value=${n} ${M.spice==n?'selected':''}>Spice ${n}`).join('')}</select><button>Save</button></form>
 <h3>Suggested from your orders</h3>${L.based_on_orders?`<div class=box>Cuisines: ${E(L.cuisines.join(', '))||'none'} · Typical spice: ${L.spice??'n/a'} (from ${L.based_on_orders} orders) <div class=row><button class=ghost id=use>Use these</button></div></div>`:empty('Place an order to see suggestions.')}<p><button class=ghost id=del>Delete all saved preferences</button></p>`;
 $('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('PUT','/api/memory',{enabled:f.has('enabled'),cuisines:f.getAll('c'),spice:f.get('spice')});toast('Saved');P.memory()}catch(x){toast(x.message,1)}};
 const u=$('#use');if(u)u.onclick=async()=>{try{await api('PUT','/api/memory',{enabled:true,cuisines:L.cuisines,spice:L.spice,restaurants:L.restaurants});toast('Saved');P.memory()}catch(x){toast(x.message,1)}};
 $('#del').onclick=async()=>{await api('DELETE','/api/memory');toast('Deleted');P.memory()}};
-P.group=async id=>{if(!id){v.innerHTML=`<h1>Group order</h1><form id=f class=col><input name=budget type=number min=1 placeholder="Shared budget ₹ (optional)"><select name=hours><option value=2>Link valid for 2 hours<option value=6>6 hours<option value=24>24 hours</select><button>Create group</button></form><p class=m>Friends need an account to join. Each person's diet, allergens and budget are checked on every item.</p>`;$('#f').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{const g=await api('POST','/api/groups',{budget:f.budget?+f.budget:null,hours:+f.hours});location.hash='#/group/'+g.id}catch(x){toast(x.message,1)}};return}
+P.group=async id=>{if(!id){
+v.innerHTML=`<div class="group-create-page">
+<div class="group-create-hero"><div class="group-create-hero-icon">👥</div><div><span class="group-create-eyebrow">GOOD FOOD, GREAT COMPANY</span><h1>Group order</h1><p>Bring everyone together. Let your friends add their favourite dishes and enjoy one shared order.</p></div></div>
+<div class="group-create-layout">
+<section class="group-create-card">
+<div class="group-create-title"><span>✨</span><div><h2>Create your group</h2><p>Set up a shared order in just a few steps.</p></div></div>
+<form id=f class="group-create-form">
+<label for="group-budget">Shared budget <span>Optional</span></label>
+<div class="group-budget-wrap"><span>₹</span><input id="group-budget" name=budget type=number min=1 placeholder="Enter group budget"></div>
+<label>Invite link validity</label>
+<div class="group-expiry-options">
+<label class="group-expiry-option"><input type=radio name=hours value=2 checked><span class="group-expiry-time">2 hours</span><small>Quick plan</small></label>
+<label class="group-expiry-option"><input type=radio name=hours value=6><span class="group-expiry-time">6 hours</span><small>Relaxed plan</small></label>
+<label class="group-expiry-option"><input type=radio name=hours value=24><span class="group-expiry-time">24 hours</span><small>All day</small></label>
+</div>
+<button class="group-create-button" type=submit>Create group <span>→</span></button>
+</form>
+</section>
+<aside class="group-create-aside">
+<div class="group-aside-icon">🍽️</div><h3>Everyone gets their own choice</h3><p>Share one invite link with your friends. Each person can add their own dishes.</p>
+<div class="group-benefit"><span>✓</span><span>Individual food preferences respected</span></div>
+<div class="group-benefit"><span>✓</span><span>Diet and allergens checked for every item</span></div>
+<div class="group-benefit"><span>✓</span><span>Personal budgets considered for each person</span></div>
+<div class="group-aside-note">Friends need a Twiggy Genie account to join.</div>
+</aside>
+</div></div>`;
+$('#f').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent='Creating group…'}try{const g=await api('POST','/api/groups',{budget:f.budget?+f.budget:null,hours:+f.hours});location.hash='#/group/'+g.id}catch(x){toast(x.message,1);if(btn){btn.disabled=false;btn.innerHTML='Create group <span>→</span>'}}};
+return}
 let pv=null;const draw=async()=>{let g;try{g=await api('GET','/api/groups/'+id)}catch(x){if(x.message.startsWith('Join')){v.innerHTML=`<h1>Join group order</h1><p>You have been invited to a group order.</p><button id=jn>Join</button>`;$('#jn').onclick=async()=>{try{await api('POST','/api/groups/'+id+'/join');draw()}catch(y){toast(y.message,1)}};return}throw x}
 const open=g.status=='open',link=location.origin+'/#/group/'+id;
 v.innerHTML=`<h1>Group order</h1><p class=m>Status: <b>${g.status}</b>${g.restaurant?' · '+E(g.restaurant):''}${g.budget?' · budget '+money(g.budget):''} · link expires ${new Date(g.expires_at*1000).toLocaleString()}</p><div class=row style="justify-content:flex-start"><input readonly style="flex:1" value="${E(link)}"><button class=ghost id=cp2>Copy link</button></div>
@@ -658,6 +1530,117 @@ if($('#pv'))$('#pv').onclick=()=>act(async()=>{pv=await api('POST','/api/groups/
 if($('#ro'))$('#ro').onclick=()=>act(async()=>{pv=null;await api('POST','/api/groups/'+id+'/reopen')});
 if($('#ap'))$('#ap').onclick=async()=>{try{await api('POST','/api/approve',{confirmation_id:pv.confirmation_id,password:$('#pw').value});$('#pl').disabled=false;toast('Approved')}catch(x){toast(x.message,1)}};
 if($('#pl'))$('#pl').onclick=()=>act(async()=>{await api('POST','/api/groups/'+id+'/place',{confirmation_id:pv.confirmation_id});pv=null;toast('Group order placed')})};await draw()};
+/* TWIGGY REFERENCE PROFILE MODAL */
+
+async function openProfileModal(){
+  let p;
+  try{p=await api('GET','/api/profile')}
+  catch(x){toast(x.message,1);return}
+
+  const old=document.getElementById('profile-modal');
+  if(old)old.remove();
+
+  const cities=['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'];
+  const diets=[['veg','Vegetarian'],['eggetarian','Eggetarian'],['jain','Jain'],['nonveg','Non-vegetarian']];
+  const allergens=AL||[];
+  const selected=Array.isArray(p.allergens)?p.allergens:[];
+  const modal=document.createElement('div');
+  modal.id='profile-modal';
+  modal.className='profile-overlay';
+  modal.innerHTML=`
+    <section class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <div class="profile-head">
+        <h2 id="profile-title">Your profile</h2>
+        <button type="button" class="profile-close" id="profile-close" aria-label="Close">×</button>
+      </div>
+      <form id="profile-form" class="profile-form">
+        <label>Name
+          <input name="name" maxlength="60" placeholder="Your name" value="${E(p.name||'')}">
+        </label>
+        <label>City
+          <select name="city">${cities.map(c=>`<option ${c==p.city?'selected':''}>${c}</option>`).join('')}</select>
+        </label>
+        <div class="profile-section">
+          <label>Diet preference</label>
+          <select name="diet">${diets.map(([k,n])=>`<option value="${k}" ${k==(p.diet||'veg')?'selected':''}>${n}</option>`).join('')}</select>
+        </div>
+        <div class="profile-section">
+          <label>Allergens to avoid</label>
+          <div class="profile-allergens">
+            ${allergens.map(a=>`<label><input type="checkbox" name="allergens" value="${E(a)}" ${selected.includes(a)?'checked':''}>${E(a.replace('_',' '))}</label>`).join('')}
+          </div>
+        </div>
+        <div class="profile-section">
+          <label>Default budget (₹)
+            <input name="budget" type="number" min="1" step="1" placeholder="Enter your budget" value="${p.budget||''}">
+          </label>
+        </div>
+        <div class="profile-section">
+          <label>Delivery addresses</label>
+          <a class="profile-address-link" href="#/addresses" id="profile-addresses">Manage saved delivery addresses →</a>
+        </div>
+        <div id="profile-error" aria-live="polite"></div>
+        <div class="profile-actions">
+          <button class="profile-save" id="profile-save" type="submit">Save preferences</button>
+          <button class="profile-logout" id="profile-logout" type="button">Log out</button>
+        </div>
+      </form>
+    </section>`;
+
+  document.body.appendChild(modal);
+
+  const close=()=>modal.remove();
+  modal.addEventListener('click',e=>{if(e.target===modal)close()});
+  modal.querySelector('#profile-close').onclick=close;
+  modal.querySelector('.profile-modal').addEventListener('click',e=>e.stopPropagation());
+  modal.querySelector('#profile-addresses').onclick=close;
+
+  modal.querySelector('#profile-form').onsubmit=async e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    const btn=modal.querySelector('#profile-save');
+    const err=modal.querySelector('#profile-error');
+    btn.disabled=true;
+    btn.textContent='Saving…';
+    err.textContent='';
+    try{
+      await api('PUT','/api/profile',{
+        name:f.get('name'),
+        city:f.get('city'),
+        diet:f.get('diet'),
+        allergens:f.getAll('allergens'),
+        budget:f.get('budget')?Number(f.get('budget')):null
+      });
+      close();
+      toast('Profile updated');
+      badge();
+      setAv();
+    }catch(x){
+      err.className='profile-error';
+      err.textContent=x.message;
+      btn.disabled=false;
+      btn.textContent='Save preferences';
+    }
+  };
+
+  modal.querySelector('#profile-logout').onclick=async()=>{
+    const btn=modal.querySelector('#profile-logout');
+    btn.disabled=true;
+    btn.textContent='Logging out…';
+    try{await api('POST','/api/logout')}
+    catch(x){toast(x.message,1);btn.disabled=false;btn.textContent='Log out';return}
+    delete localStorage.T;
+    sessionStorage.removeItem('T');
+    T=null;
+    close();
+    location.hash='#/login';
+  };
+
+  modal.querySelector('input[name="name"]').focus();
+}
+
+
+
 async function setAv(){try{const p=await api('GET','/api/profile');av.textContent=(p.name||'U')[0].toUpperCase()}catch{}}
 async function route(){clearInterval(timer);if(ac){ac.abort();ac=null}const [path,qs]=location.hash.slice(2).split('?'),[n,arg]=path.split('/'),q=new URLSearchParams(qs||'');document.body.classList.toggle('authmode',['login','signup'].includes(n));if(T&&['login','signup'].includes(n)){location.hash='#/';return}if(!T&&!['login','signup'].includes(n)){sessionStorage.next=location.hash;location.hash='#/login';return}
 chrome();document.querySelector('header').style.display=T?'':'none';if(T&&n!='login'&&n!='signup'){badge();setAv()}
