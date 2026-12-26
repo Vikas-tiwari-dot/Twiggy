@@ -51,6 +51,7 @@ def profile(diet='veg',allergens=(),city='Bengaluru',budget=None,lat=None,lng=No
     if set(al)-{'dairy','gluten','soy','peanut','tree_nut','egg','shellfish'}: raise ValueError('Unsupported allergen; cannot verify safety')
     if budget is not None and not 0<float(budget)<1e6: raise ValueError('Invalid budget')
     return dict(diet=diet,allergens=al,city=city,budget=budget,lat=lat,lng=lng)
+NAME_ALLERGENS={'peanut':r'peanut|groundnut|chikki','tree_nut':r'cashew|almond|badam|kaju|pista|walnut','shellfish':r'prawn|crab|shrimp|lobster','dairy':r'paneer|cheese|ghee|curd|lassi|kheer|rasmalai|custard|milk|malai|raita','egg':r'\begg|omelette'}
 def why_not(p,d):
     ok={'veg':d.get('veg_type')=='veg',
         'jain':d.get('veg_type')=='veg' and d.get('jain_friendly') is True,
@@ -64,7 +65,7 @@ def why_not(p,d):
     required=set(p.get('allergens') or [])
     if required:
         raw=d.get('allergens')
-        if not isinstance(raw,list) or not raw:
+        if not isinstance(raw,list):   # missing or malformed: fail closed. An empty list is the dataset's explicit "no allergens".
             return 'unverifiable allergen'
         if any(not isinstance(a,str) or not a.strip() for a in raw):
             return 'unverifiable allergen'
@@ -73,7 +74,8 @@ def why_not(p,d):
         supported={'dairy','gluten','soy','peanut','tree_nut','egg','shellfish'}
         if labels-supported:
             return 'unverifiable allergen'
-        if required & labels:
+        implied={k for k,pat in NAME_ALLERGENS.items() if re.search(pat,str(d.get('name','')).lower())}   # cross-check: a name that implies an allergen the field omits is treated as containing it
+        if required & (labels|implied):
             return 'allergen'
 
 def eta(p,r,prep):
@@ -324,14 +326,6 @@ def place_order(ctx:Context,confirmation_id:Id)->OrderOut:
 def track_order(ctx:Context,order_id:Id)->OrderOut:
     """Order status: PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED or CANCELLED."""
     return track(me(ctx)[0],order_id)
-@mcp.tool()
-def get_usual_orders(ctx:Context)->UsualOrdersOut:
-    """Read-only suggestions from this user's non-cancelled order history. Requires preference memory to be enabled. Never adds items or places orders."""
-    u, p = me(ctx)
-    enabled = bool((p.get('memory') or {}).get('enabled'))
-    return learn(u, enabled)
-
-
 @mcp.tool()
 def cancel_order(ctx:Context,order_id:Id)->OrderOut:
     """Cancel while PLACED or ACCEPTED."""
@@ -830,6 +824,8 @@ async def twilio_hook(req,fn):
 async def hook_status(req): return await twilio_hook(req,notify.status_cb)
 @mcp.custom_route('/webhooks/twilio/inbound',methods=['POST'])
 async def hook_inbound(req): return await twilio_hook(req,notify.inbound)
+@api('/api/usual-orders',['GET'])
+def usual_orders(u,p,b): return learn(u,bool((p.get('memory') or {}).get('enabled')))   # read-only; REST (not MCP) so the MCP server exposes exactly the eight required tools
 @api('/api/support',['GET','POST'])
 def support(u,p,b):
     if b['_method']=='POST':

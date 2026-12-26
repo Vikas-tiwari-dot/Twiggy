@@ -114,6 +114,7 @@ async def groq(msgs,tools,emit=None,profile_context=None):
         except ValueError: inp=None
         blocks.append({'type':'tool_use','id':x['id'] or f'call{i}','name':x['name'],'input':inp if isinstance(inp,dict) else {'_invalid':True}})
     return {'content':blocks,'streamed':True}
+USUAL_TOOL=dict(name='get_usual_orders',description="Read-only suggestions from this user's order history (needs preference memory enabled). Never adds items or places orders.",input_schema={'type':'object','properties':{}})
 async def run(A,uid,p,text,token,llm=None,emit=None):
     if llm is None:
         profile_context={k:p.get(k) for k in ('diet','allergens','city','budget')}
@@ -126,6 +127,7 @@ async def run(A,uid,p,text,token,llm=None,emit=None):
             async with ClientSession(r,w) as s:
                 await s.initialize()
                 tools=[dict(name=t.name,description=t.description,input_schema=t.inputSchema) for t in (await s.list_tools()).tools if t.name not in ('place_order','preview_order')]
+                tools.append(USUAL_TOOL)   # REST-backed read-only helper, not an MCP tool
                 allowed={t['name'] for t in tools}
                 for _ in range(8):
                     out=await llm(msgs,tools)
@@ -139,7 +141,11 @@ async def run(A,uid,p,text,token,llm=None,emit=None):
                     for c in calls:
                         await ev({'type':'tool','name':c['name'],'input':c['input'],'status':'running'})
                         if c['name'] in allowed and '_invalid' not in c['input']:
-                            x=await s.call_tool(c['name'],c['input']); bad=x.isError; body=x.content[0].text
+                            if c['name']=='get_usual_orders':
+                                async with httpx.AsyncClient(timeout=15) as hc:
+                                    ur=await hc.get(f"http://127.0.0.1:{os.getenv('PORT',8000)}/api/usual-orders",headers={'Authorization':'Bearer '+token}); bad=ur.status_code!=200; body=ur.text
+                            else:
+                                x=await s.call_tool(c['name'],c['input']); bad=x.isError; body=x.content[0].text
                             if not bad and c['name'] == 'search_restaurants':
                                 try:
                                     search_data = json.loads(body)
