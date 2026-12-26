@@ -176,7 +176,9 @@ def _approval_is_valid(uid,cid,h,total,exp):
                 and float(a[0][2])==float(exp)
                 and float(a[0][2])>time.time())
 
-def place(uid,p,confirmation_id):
+def place(uid,p,confirmation_id,payment_method='COD'):
+    if payment_method != 'COD':
+        raise ValueError('Only Cash on Delivery is currently available')
     oid=None
     with LOCK:
         db.execute('begin immediate')
@@ -191,6 +193,8 @@ def place(uid,p,confirmation_id):
             if c['total']>2000 and not _approval_is_valid(uid,confirmation_id,h,total,exp):
                 raise ValueError('Above ₹2000 needs password approval for this exact checkout')
             c['tracking']=tracking_snapshot(p,c)
+            c['payment_method']='COD'
+            c['payment_status']='PENDING_COLLECTION'
             oid='O'+secrets.token_hex(6)
             cur=db.execute('update conf set used=1 where id=? and uid=? and used=0 and exp>?',(confirmation_id,uid,time.time()))
             if cur.rowcount!=1:
@@ -610,7 +614,7 @@ def checkout(u,p,b): return preview(u,p)
 def approval(u,p,b): return approve(u,b['confirmation_id'],b['password'])
 @api('/api/orders',['GET','POST'])
 def orders(u,p,b):
-    if b['_method']=='POST': return place(u,p,b['confirmation_id'])
+    if b['_method']=='POST': return place(u,p,b['confirmation_id'],b.get('payment_method','COD'))
     return [track(u,i) for (i,) in q('select id from ord where uid=? order by at desc',u)]
 @api('/api/orders/{id}',['GET'])
 def order(u,p,b): return track(u,b['id'])
@@ -952,6 +956,8 @@ def gplace(u,p,b):
                 cur=db.execute('update approvals set used=1 where confirmation_id=? and uid=? and used=0',(cid,u))
                 if cur.rowcount!=1:
                     raise ValueError('High-value approval is no longer valid')
+            c['payment_method']='COD'
+            c['payment_status']='PENDING_COLLECTION'
             q('insert into ord values(?,?,?,?,0)',oid,u,json.dumps(c),time.time())
             cur=db.execute("update grp set status=?,oid=? where id=? and status='closed'",('placed',oid,b['id']))
             if cur.rowcount!=1:
@@ -961,6 +967,22 @@ def gplace(u,p,b):
             db.execute('rollback')
             raise
     return track(u,oid)
+
+
+@mcp.custom_route('/img/{filename}',methods=['GET'])
+async def reference_image(r):
+    allowed = {
+        "hero.jpg", "dish-healthy.jpg", "dish-south-indian.jpg",
+        "dish-seafood.jpg", "dish-desserts.jpg", "dish-north-indian.jpg",
+        "dish-street-food.jpg", "dish-chinese.jpg", "dish-biryani.jpg"
+    }
+    filename = r.path_params.get("filename", "")
+    if filename not in allowed:
+        return Response(status_code=404)
+    image_path = ROOT / "static" / "img" / filename
+    if not image_path.is_file():
+        return Response(status_code=404)
+    return FileResponse(image_path)
 
 @mcp.custom_route('/',methods=['GET'])
 async def index(r): return FileResponse(ROOT/'index.html')

@@ -115,6 +115,108 @@ body.authmode{background:#FFF7EE}body.authmode main{max-width:none;padding:0}
  .dash-section-head h2{font-size:19px}
 }
 
+
+/* Reference food photography: dashboard homepage hero */
+main:has(#hf) .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 245px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid #f0d6c5;
+  border-radius: 24px;
+  color: #352016;
+  background:
+    linear-gradient(90deg, rgba(255,248,239,.97) 0%,
+      rgba(255,248,239,.91) 48%, rgba(255,248,239,.20) 100%),
+    url('/img/hero.jpg') center 55% / cover no-repeat;
+  box-shadow: 0 14px 35px rgba(75,35,12,.09);
+}
+main:has(#hf) .hero h2 {
+  max-width: 470px;
+  font-size: clamp(25px, 3.5vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -1px;
+  color: #422719;
+}
+main:has(#hf) .hero form {
+  max-width: 610px;
+  gap: 10px;
+}
+main:has(#hf) .hero input {
+  min-height: 48px;
+  border: 1px solid #e8cbb8;
+  border-radius: 12px;
+  background: rgba(255,255,255,.96);
+}
+main:has(#hf) .hero button {
+  min-height: 48px;
+  padding-inline: 22px;
+  border-radius: 12px;
+  background: #e96825;
+  border-color: #e96825;
+}
+@media(max-width:600px) {
+  main:has(#hf) .hero { min-height: 220px; background-position: 62% center; }
+  main:has(#hf) .hero form { flex-direction: column; align-items: stretch; }
+}
+
+
+/* TWIGGY PREMIUM DASHBOARD V2 */
+.dash{max-width:1180px;margin:0 auto;padding:4px 0 36px;color:#2b2019}
+.dash-welcome{grid-template-columns:minmax(0,1.35fr) minmax(190px,.65fr);min-height:300px;padding:clamp(24px,4vw,42px);border:1px solid #f1dfcf;background:linear-gradient(115deg,#fff5e9 0%,#fffaf4 60%,#f9e4d2 100%);box-shadow:0 12px 35px #5c32100a}
+.dash-welcome-copy{position:relative;z-index:2}
+.dash-welcome h1{max-width:650px;font-size:clamp(29px,4.2vw,46px);line-height:1.12;letter-spacing:-1.5px;color:#321b0e}
+.dash-welcome p{font-size:15px;max-width:570px;line-height:1.7}
+.dash-visual{width:min(100%,260px);height:230px;border-radius:25px;background:#fff url('/img/hero.jpg') center/cover no-repeat;box-shadow:0 18px 45px #6b351c26}
+.dash-search{max-width:650px;padding:5px;background:#fff;border:1px solid #f0d6c4;border-radius:15px;box-shadow:0 8px 25px #733c1710}
+.dash-search input{height:46px;border:0!important;box-shadow:none!important;background:transparent}
+.dash-search button{min-height:44px;background:#e96825;border:1px solid #e96825;color:#fff;border-radius:11px;font-weight:700}
+.dash-search button:hover{background:#d95717}
+.dash-meta span{background:#ffffffc9;border-color:#f0dfd4;color:#6c5140}
+.dash-stats{margin:18px 0 30px}
+.dash-stat{border-color:#f0e5da;border-radius:17px;box-shadow:0 5px 20px #42220b08}
+.dash-stat-icon{background:#fff0e5}
+.dash-section{margin:30px 0}
+.dash-section-head{align-items:center}
+.dash-section-head h2{font-size:clamp(19px,2.5vw,23px);color:#321b0e}
+.dash-section-head p{font-size:13px}
+.dash-section-head>a{color:#d95c20;font-size:13px;font-weight:700;white-space:nowrap}
+.dash-cuisines .chip{border-radius:30px;padding:9px 16px;border-color:#f0e2d4;color:#70462e}
+.dash-cuisines .chip:hover{background:#fff0e5;border-color:#edb995}
+.dash-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-shortcut{border-color:#f0e5da;border-radius:17px;transition:transform .18s,box-shadow .18s}
+.dash-shortcut:hover{transform:translateY(-3px);box-shadow:0 10px 25px #42220b10;border-color:#edc5ac}
+.dash-shortcut-icon{flex:0 0 43px;background:#fff0e5}
+.dash .card,.dash .box{border-color:#f0e5da}
+.dash .pic{object-fit:cover}
+.dash #sg>h3{font-size:18px;color:#321b0e}
+.dash #sg>p{font-size:12px;line-height:1.7}
+.dash #sg>.grid{margin-top:12px}
+.dash-orders a{background:#fff}
+@media(max-width:700px){
+.dash{padding-top:0}
+.dash-welcome{grid-template-columns:1fr;min-height:0;padding:23px}
+.dash-visual{width:76px;height:76px;position:absolute;right:15px;top:15px;border-radius:18px;opacity:.9}
+.dash-welcome h1{max-width:78%;font-size:27px}
+.dash-welcome p{max-width:100%}
+.dash-search{max-width:none}
+.dash-search input{min-width:0;width:100%}
+.dash-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-shortcuts{grid-template-columns:1fr}
+.dash-section-head{align-items:flex-start}
+}
+@media(max-width:420px){
+.dash-stat{padding:10px 7px}
+.dash-stat strong{font-size:16px}
+.dash-stat small{font-size:10px}
+.dash-stat-icon{width:32px;height:32px;font-size:16px}
+.dash-section-head>a{font-size:12px}
+}
+
 </style>
 <header><button class="burger ghost" id=bg aria-label=Menu>☰</button><a class=logo href="#/">Twiggy <i>Genie</i></a><nav id=nav></nav>
 <div class=tools><input id=hs placeholder="Search food" aria-label=Search><a href="#/notifications" id=nt>Alerts</a><a href="#/cart" id=ct>Cart</a><a class=av id=av href="#/profile">?</a></div></header>
@@ -230,14 +332,88 @@ const b=$('#su-submit');setBusy(b,true);let created=false;try{const r=await api(
 try{if(SU.name)await api('PUT','/api/profile',{name:SU.name});if(has)await api('POST','/api/addresses',{label:SU.label||'Home',lat:+la,lng:+ln,default:true})}catch(x){note=' Some details could not be saved ('+x.message+'); you can add them in Settings.'}
 SU={step:1,name:'',email:'',password:'',confirm:'',diet:'veg',allergens:[],budget:'',city:'Mumbai',label:'Home',lat:'',lng:''};location.hash='#/';toast('Account created.'+note,!!note)}catch(x){if(!created){er.innerHTML=E(x.message)+(/exists/i.test(x.message)?' <a href="#/login"><u>Log in instead</u></a>':'');er.classList.add('on')}}setBusy(b,false)}}}
 P.login=()=>authPage('login');P.signup=()=>authPage('signup');
-P['']=async()=>{const [pf,sg,rs,od,ad]=await Promise.all([api('GET','/api/profile'),api('GET','/api/suggestions'),api('GET','/api/restaurants'),api('GET','/api/orders'),api('GET','/api/addresses')]);const h=new Date().getHours(),cu=[...new Set(rs.map(r=>r.cuisine))].sort(),top=[...rs].filter(r=>r.is_open).sort((a,b)=>b.rating-a.rating).slice(0,6);
-v.innerHTML=`<h1>Good ${h<12?'morning':h<17?'afternoon':'evening'}, ${E(pf.name||'there')}</h1><p class=m>Delivering in ${E(pf.city)}${ad.length?' · '+E(ad.find(a=>a.lat==pf.lat)?.label||ad[0].label):' · no saved address, so ETAs use the city centre'} · ${E(pf.diet)}${pf.allergens.length?' · avoids '+E(pf.allergens.join(', ')):''}</p>
-<div class=hero><h2 style="margin-top:0">Tell Genie what you're craving.</h2><form id=hf class=row><input id=hq placeholder="Find me a spicy vegetarian meal under ₹300"><button>Ask Genie</button></form></div>
-<h3>Categories</h3><div class=chips>${cu.map(c=>`<a class=chip href="#/explore?cuisine=${encodeURIComponent(c)}">${E(c)}</a>`).join('')||empty('No restaurants for your profile.')}</div>
-<div id=sg></div>
-<div class=grid style="margin-top:14px">${groupCard}<a class=card href="#/memory" style="display:block"><b>Preference memory</b><div class=m>Off until you turn it on</div></a></div><h3>Top rated restaurants</h3><div class=grid>${top.map(rcard).join('')||empty('None open.')}</div>
-<h3>Recent orders</h3>${od.slice(0,3).map(o=>`<a class="box" style="display:block;margin:6px 0" href="#/order/${o.order_id}">${o.order_id} · ${E(o.order.restaurant)} · ${money(o.order.total)} · <b>${o.status}</b></a>`).join('')||empty('No orders yet.')}`;
-drawSg(sg);$('#hf').onsubmit=e=>{e.preventDefault();sessionStorage.q=$('#hq').value;location.hash='#/genie'}};
+P['']=async()=>{
+const [pf,sg,rs,od,ad]=await Promise.all([
+api('GET','/api/profile'),
+api('GET','/api/suggestions'),
+api('GET','/api/restaurants'),
+api('GET','/api/orders'),
+api('GET','/api/addresses')
+]);
+
+const h=new Date().getHours();
+const cu=[...new Set(rs.map(r=>r.cuisine))].sort();
+const open=rs.filter(r=>r.is_open);
+const top=[...open].sort((a,b)=>b.rating-a.rating).slice(0,6);
+const active=od.filter(o=>!['DELIVERED','CANCELLED'].includes(o.status));
+const address=ad.find(a=>a.lat==pf.lat)?.label||ad[0]?.label;
+const greeting=h<12?'morning':h<17?'afternoon':'evening';
+
+v.innerHTML=`
+<div class="dash">
+<section class="dash-welcome">
+<div class="dash-welcome-copy">
+<div class="dash-eyebrow">YOUR PERSONAL FOOD COMPANION</div>
+<h1>Good ${greeting}, ${E(pf.name||'there')}!<br>What are you craving today?</h1>
+<p>Discover delicious food picked around your taste, preferences and budget.</p>
+<form id="hf" class="dash-search">
+<input id="hq" placeholder="Try: spicy vegetarian meal under ₹300" aria-label="Ask Genie for food recommendations">
+<button type="submit">Ask Genie ↗</button>
+</form>
+<div class="dash-meta">
+<span>📍 ${E(pf.city||'Your city')}${address?' · '+E(address):''}</span>
+<span>🥗 ${E(pf.diet||'Diet not set')}</span>
+${pf.allergens.length?`<span>Avoids ${E(pf.allergens.join(', '))}</span>`:''}
+</div>
+</div>
+<div class="dash-visual" role="img" aria-label="Food photography"></div>
+</section>
+
+<div class="dash-stats">
+<div class="dash-stat"><div class="dash-stat-icon">🍽️</div><div><strong>${rs.length}</strong><small>Restaurants listed</small></div></div>
+<div class="dash-stat"><div class="dash-stat-icon">🟢</div><div><strong>${open.length}</strong><small>Accepting orders</small></div></div>
+<div class="dash-stat"><div class="dash-stat-icon">🛵</div><div><strong>${active.length}</strong><small>Active orders</small></div></div>
+</div>
+
+<section class="dash-section">
+<div class="dash-section-head"><div><h2>Explore by cuisine</h2><p>Find something you'll love.</p></div><a href="#/explore">Explore food →</a></div>
+<div class="dash-cuisines">${cu.map(c=>`<a class="chip" href="#/explore?cuisine=${encodeURIComponent(c)}">${E(c)} ↗</a>`).join('')||empty('No cuisines available right now.')}</div>
+</section>
+
+<section class="dash-section">
+<div class="dash-section-head"><div><h2>Picked by Genie for you</h2><p>Recommendations based on your food preferences.</p></div><a href="#/genie">Chat with Genie →</a></div>
+<div id="sg"></div>
+</section>
+
+<section class="dash-section">
+<div class="dash-section-head"><div><h2>Your Twiggy shortcuts</h2><p>Everything you need, just a tap away.</p></div></div>
+<div class="dash-shortcuts">
+<a class="dash-shortcut" href="#/group"><span class="dash-shortcut-icon">👥</span><span><b>Group ordering</b><small>Order together with friends</small></span></a>
+<a class="dash-shortcut" href="#/memory"><span class="dash-shortcut-icon">🧠</span><span><b>Preference memory</b><small>Manage your food preferences</small></span></a>
+<a class="dash-shortcut" href="#/favourites"><span class="dash-shortcut-icon">♡</span><span><b>Your favourites</b><small>Find your saved dishes</small></span></a>
+</div>
+</section>
+
+<section class="dash-section">
+<div class="dash-section-head"><div><h2>Popular restaurants</h2><p>Top-rated places currently accepting orders.</p></div><a href="#/restaurants">View all →</a></div>
+<div class="grid">${top.map(rcard).join('')||empty('No restaurants are accepting orders right now.')}</div>
+</section>
+
+<section class="dash-section dash-orders">
+<div class="dash-section-head"><div><h2>Your recent orders</h2><p>Pick up where you left off.</p></div><a href="#/orders">Order history →</a></div>
+${od.slice(0,3).map(o=>`<a class="box" style="display:block;margin:8px 0" href="#/order/${E(o.order_id)}"><div class="row" style="margin:0"><span><b>${E(o.order.restaurant)}</b><br><small class="m">${E(o.order_id)}</small></span><span style="text-align:right">${money(o.order.total)}<br><b>${E(o.status)}</b></span></div></a>`).join('')||empty('No orders yet. Your next favourite meal is waiting!')}
+</section>
+</div>`;
+
+drawSg(sg);
+$('#hf').onsubmit=e=>{
+e.preventDefault();
+const q=$('#hq').value.trim();
+if(!q)return;
+sessionStorage.q=q;
+location.hash='#/genie';
+};
+};
 async function cartBox(el,link){const c=await api('GET','/api/cart'),pf=await api('GET','/api/profile'),cap=[pf.budget,pf.chat_budget].filter(Boolean).sort((a,b)=>a-b)[0];
 el.innerHTML=c.items.length?`<b>${E(c.restaurant)}</b>${c.items.map(i=>`<div class=row><span>${pic(i.image_key,i.name,'sm')}${dot(i)}${E(i.name)}</span><span><button class=ghost data-set="${E(i.id)}" data-n="${i.qty-1}">−</button> ${i.qty} <button class=ghost data-set="${E(i.id)}" data-n="${i.qty+1}">+</button> ${money(i.price*i.qty)}</span></div>`).join('')}<hr><div class=row><span>Subtotal</span><span>${money(c.subtotal)}</span></div><div class=row><span>Delivery</span><span>${money(c.delivery_fee)}</span></div><div class=row><span>Tax</span><span>${money(c.tax)}</span></div><div class=row><b>Total</b><b>${money(c.total)}</b></div><div class=m>${cap?'Budget '+money(cap)+(c.total>cap?' (exceeded)':''):'No budget set'} · ETA about ${c.estimated_eta_minutes} min (estimate)</div><div class=row><button class=ghost id=clr>Clear</button>${link?'<a href="#/checkout"><button>Checkout</button></a>':''}</div>`:empty('Your cart is empty.');
 el.querySelectorAll('[data-set]').forEach(b=>b.onclick=async()=>{try{await api('POST','/api/cart',{dish_id:b.dataset.set,quantity:+b.dataset.n,set:1});cartBox(el,link);badge()}catch(x){toast(x.message,1)}});const k=el.querySelector('#clr');if(k)k.onclick=async()=>{await api('DELETE','/api/cart');cartBox(el,link);badge()}}
@@ -279,9 +455,9 @@ P.restaurants=async(_,q)=>{const rs=await api('GET','/api/restaurants');v.innerH
 P.restaurant=async id=>{const r=await api('GET','/api/restaurants/'+id);v.innerHTML=`<div style="max-width:420px">${pic(r.restaurant.image_key,r.restaurant.name)}</div><h1>${E(r.restaurant.name)}</h1><p class=m>${E(r.restaurant.cuisine)} · ★${r.restaurant.rating} · ${r.restaurant.is_open?'Open':'Closed: cannot take orders'}</p><div class=grid>${r.dishes.map(d=>card(Object.assign({},d,{restaurant:r.restaurant.name}))).join('')||empty('No dishes here suit your profile.')}</div>`};
 P.favourites=async()=>{const ids=await api('GET','/api/favourites'),ds=await Promise.all(ids.map(i=>api('GET','/api/dishes/'+i)));v.innerHTML=`<h1>Favourites</h1><div class=grid>${ds.map(d=>card(Object.assign({},d,{restaurant:d.restaurant.name}))).join('')||empty('No favourites yet. Use Favourite on any dish.')}</div>`};
 P.cart=async()=>{v.innerHTML='<h1>Cart</h1><div class=box id=cb></div>';await cartBox($('#cb'),1)};
-P.checkout=async()=>{v.innerHTML='<h1>Checkout</h1><div id=co>Preparing preview…</div>';try{const c=await api('POST','/api/checkout/preview'),hi=c.total>2000;$('#co').innerHTML=`<div class=box>${c.items.map(i=>`<div class=row><span>${E(i.name)} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}<hr><div class=row><span>Subtotal</span><span>${money(c.subtotal)}</span></div><div class=row><span>Delivery</span><span>${money(c.delivery_fee)}</span></div><div class=row><span>Tax</span><span>${money(c.tax)}</span></div><div class=row><b>Total</b><b>${money(c.total)}</b></div><p class=m>${E(c.restaurant)} · ETA about ${c.estimated_eta_minutes} min (estimate). This preview expires in ${c.expires_in_seconds/60} minutes. No online payment is processed.</p>${hi?'<p class=err>Orders above ₹2,000 need your account password.</p><div class=row style="justify-content:flex-start"><input id=pw type=password placeholder=Password><button class=ghost id=ap>Approve</button></div>':''}<div class=row><a href="#/cart">Back to cart</a><button id=pl ${hi?'disabled':''}>Place order</button></div></div>`;
+P.checkout=async()=>{v.innerHTML='<h1>Checkout</h1><div id=co>Preparing preview…</div>';try{const c=await api('POST','/api/checkout/preview'),hi=c.total>2000;$('#co').innerHTML=`<div class=box>${c.items.map(i=>`<div class=row><span>${E(i.name)} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}<hr><div class=row><span>Subtotal</span><span>${money(c.subtotal)}</span></div><div class=row><span>Delivery</span><span>${money(c.delivery_fee)}</span></div><div class=row><span>Tax</span><span>${money(c.tax)}</span></div><div class=row><b>Total</b><b>${money(c.total)}</b></div><p class=m>${E(c.restaurant)} · ETA about ${c.estimated_eta_minutes} min (estimate). This preview expires in ${c.expires_in_seconds/60} minutes. Select Cash on Delivery below. UPI and Card payments are not enabled; no online payment will be charged.</p><div class=box><b>Payment method</b><p><label><input type=radio name=payment_method value=COD checked> Cash on Delivery</label></p><p class=m>Pay when your order is delivered. Payment remains pending until collected.</p></div><p class=m></p>${hi?'<p class=err>Orders above ₹2,000 need your account password.</p><div class=row style="justify-content:flex-start"><input id=pw type=password placeholder=Password><button class=ghost id=ap>Approve</button></div>':''}<div class=row><a href="#/cart">Back to cart</a><button id=pl ${hi?'disabled':''}>Place order</button></div></div>`;
 if(hi)$('#ap').onclick=async()=>{try{await api('POST','/api/approve',{confirmation_id:c.confirmation_id,password:$('#pw').value});$('#pl').disabled=false;toast('Approved')}catch(x){toast(x.message,1)}};
-$('#pl').onclick=async()=>{try{const o=await api('POST','/api/orders',{confirmation_id:c.confirmation_id});toast('Order placed');location.hash='#/order/'+o.order_id}catch(x){toast(x.message,1)}}}catch(x){$('#co').innerHTML=`<p class=err>${E(x.message)}</p><a href="#/cart">Back to cart</a>`}};
+$('#pl').onclick=async()=>{try{const o=await api('POST','/api/orders',{confirmation_id:c.confirmation_id,payment_method:document.querySelector('input[name=payment_method]:checked')?.value||'COD'});toast('Order placed');location.hash='#/order/'+o.order_id}catch(x){toast(x.message,1)}}}catch(x){$('#co').innerHTML=`<p class=err>${E(x.message)}</p><a href="#/cart">Back to cart</a>`}};
 P.orders=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Order History</h1>${o.map(x=>`<a class=box style="display:block;margin:8px 0" href="#/order/${x.order_id}">${x.order_id} · ${E(x.order.restaurant)} · ${money(x.order.total)} · <b>${x.status}</b></a>`).join('')||empty('You have not placed any orders yet.')}`};
 const STEPS=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
 P.order=async id=>{
@@ -307,7 +483,7 @@ $('#order-steps').innerHTML=o.status=='CANCELLED'
 ?'<span class=step>CANCELLED</span>'
 :STEPS.map((s,k)=>'<span class="step '+(k<=i?'on':'')+'">'+s.replace(/_/g,' ')+'</span>').join('');
 $('#order-message').textContent='Status is simulated by the server and refreshes every 5 seconds. ETA at order time: about '+o.order.estimated_eta_minutes+' min (estimate).';
-$('#order-details').innerHTML='<b>'+E(o.order.restaurant)+'</b>'+o.order.items.map(x=>'<div class=row><span>'+E(x.name)+' × '+x.qty+'</span><span>'+money(x.price*x.qty)+'</span></div>').join('')+'<hr><div class=row><b>Total</b><b>'+money(o.order.total)+'</b></div>';
+$('#order-details').innerHTML='<b>'+E(o.order.restaurant)+'</b><p class=m>Payment: '+E(o.order.payment_method||'Not recorded')+' · '+E(o.order.payment_status||'Not recorded')+'</p>'+o.order.items.map(x=>'<div class=row><span>'+E(x.name)+' × '+x.qty+'</span><span>'+money(x.price*x.qty)+'</span></div>').join('')+'<hr><div class=row><b>Total</b><b>'+money(o.order.total)+'</b></div>';
 $('#order-cancel-wrap').innerHTML=['PLACED','ACCEPTED'].includes(o.status)?'<p><button class=ghost id=cn>Cancel order</button></p>':'';
 
 const mapEl=$('#tracking-map'),note=$('#map-note');
@@ -350,7 +526,7 @@ if(['DELIVERED','CANCELLED'].includes(o.status))clearInterval(timer);
 };
 await draw();
 timer=setInterval(()=>draw().catch(x=>console.error('Order refresh failed:',x)),5000);
-};P.bills=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Bills and Payments</h1><p class=m>These are the totals calculated at checkout. Online payment is not implemented.</p>${o.length?`<table><tr><th>Order<th>Restaurant<th>Subtotal<th>Delivery<th>Tax<th>Total<th>Status</tr>${o.map(x=>`<tr><td><a href="#/order/${x.order_id}">${x.order_id}</a><td>${E(x.order.restaurant)}<td>${money(x.order.subtotal)}<td>${money(x.order.delivery_fee)}<td>${money(x.order.tax)}<td>${money(x.order.total)}<td>${x.status}</tr>`).join('')}</table>`:empty('No bills yet.')}`};
+};P.bills=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Bills and Payments</h1><p class=m>COD payments remain pending until the amount is actually collected.</p>${o.length?`<table><tr><th>Order<th>Restaurant<th>Subtotal<th>Delivery<th>Tax<th>Total<th>Method<th>Payment status<th>Order status</tr>${o.map(x=>`<tr><td><a href="#/order/${x.order_id}">${x.order_id}</a><td>${E(x.order.restaurant)}<td>${money(x.order.subtotal)}<td>${money(x.order.delivery_fee)}<td>${money(x.order.tax)}<td>${money(x.order.total)}<td>${E(x.order.payment_method||'Not recorded')}<td>${E(x.order.payment_status||'Not recorded')}<td>${x.status}</tr>`).join('')}</table>`:empty('No bills yet.')}`};
 P.notifications=async()=>{const [o,ns]=await Promise.all([api('GET','/api/orders'),api('GET','/api/notifications/settings')]),S=ns.settings;v.innerHTML=`<h1>Notifications</h1><p class=m>Order status updates in the app, plus optional SMS, WhatsApp or call alerts to a number you choose.</p><div class=box><b>Message alerts</b><p class=m>${ns.twilio_configured?'Messaging is configured on this server.':'Messaging is not configured on this server, so nothing will be sent.'} ${E(ns.note)}</p><form id=nf class=col><input name=phone placeholder="+919876543210" value="${E(S.phone)}"><label><input type=checkbox name=sms ${S.sms?'checked':''}> SMS</label><label><input type=checkbox name=whatsapp ${S.whatsapp?'checked':''}> WhatsApp</label><label><input type=checkbox name=voice ${S.voice?'checked':''}> Calls for out-for-delivery and delivered</label><label><input type=checkbox name=consent ${S.consent_at?'checked':''}> I agree to receive these messages</label><div class=row style="justify-content:flex-start"><button>Save</button><button type=button class=ghost id=nt2>Send test SMS</button><button type=button class=ghost id=no>Opt out of all</button></div></form></div><h3>Order updates</h3>${o.map(x=>`<div class=box style="margin:8px 0">Order ${x.order_id} from ${E(x.order.restaurant)} is <b>${x.status.replace(/_/g,' ')}</b>.</div>`).join('')||empty('No notifications.')}`;
 $('#nf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('PUT','/api/notifications/settings',{phone:f.get('phone'),sms:f.has('sms'),whatsapp:f.has('whatsapp'),voice:f.has('voice'),consent:f.has('consent')});toast('Saved')}catch(x){toast(x.message,1)}};
 $('#nt2').onclick=async()=>{try{const r=await api('POST','/api/notifications/test',{channel:'sms'});toast(r.sent?'Accepted by Twilio; delivery not confirmed':'Not sent: '+(r.reason||r.error),!r.sent)}catch(x){toast(x.message,1)}};
