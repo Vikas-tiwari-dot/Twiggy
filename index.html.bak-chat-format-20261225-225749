@@ -1,0 +1,376 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--c:#F16A45;--o:#E98A62;--p:#FFF0E9;--w:#FAF9F6;--s:#F7F3EC;--t:#242424;--m:#77736D;--b:#EDEAE5;--g:#4C8C4A;--a:#C98A1B}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--t);font:15px/1.5 system-ui,sans-serif;accent-color:var(--c)}
+a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--c);outline-offset:2px}::selection{background:var(--p)}
+header{position:fixed;top:0;left:0;right:0;z-index:9;background:#fff;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:14px;padding:10px 20px;transition:transform .25s}
+header.off{transform:translateY(-100%)}.logo{font-weight:700;font-size:18px;white-space:nowrap}.logo i{color:var(--c);font-style:normal}
+nav{display:flex;gap:2px;flex:1;justify-content:center}nav a{padding:6px 9px;border-radius:8px;color:var(--m);white-space:nowrap}nav a.on{background:var(--p);color:var(--c)}
+.tools{display:flex;gap:8px;align-items:center}.tools input{width:130px;padding:6px 10px}.av{width:32px;height:32px;border-radius:50%;background:var(--p);color:var(--c);display:grid;place-items:center;font-weight:700}
+.burger{display:none}main{max-width:1100px;margin:auto;padding:84px 20px 40px}
+input,select,textarea,button{font:inherit;padding:9px 12px;border:1px solid var(--b);border-radius:10px;background:#fff;color:var(--t)}
+button{background:var(--c);color:#fff;border-color:var(--c);cursor:pointer}button:disabled{opacity:.5;cursor:default}button.ghost{background:#fff;color:var(--t);border-color:var(--b)}
+.pic{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--p);display:block;margin-bottom:8px}.pic.sm{width:44px;aspect-ratio:1;margin:0 8px 0 0;display:inline-block;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.card,.box{border:1px solid var(--b);border-radius:14px;padding:14px;background:#fff;box-shadow:0 1px 2px #0000000a}
+.m{color:var(--m)}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}.hero{background:var(--p);border-radius:18px;padding:22px;margin:16px 0}.hero input{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:6px 12px;border:1px solid var(--b);border-radius:20px;background:var(--w)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.dot.veg{background:var(--g)}.dot.egg{background:var(--a)}.dot.nonveg{background:#A5392B}
+.genie{display:grid;grid-template-columns:1fr 320px;gap:16px}.log{height:55vh;overflow:auto;border:1px solid var(--b);border-radius:14px;padding:12px;background:var(--w)}
+.msg{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--b);white-space:pre-wrap}.msg.u{background:var(--p);margin-left:40px}.tr{font-size:13px;color:var(--m)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--t);color:#fff;padding:10px 16px;border-radius:10px;z-index:20}.toast.bad{background:#A5392B}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--b);text-align:left}.err{background:var(--p);border-radius:10px;padding:12px}
+.step{display:inline-block;padding:4px 10px;border-radius:14px;background:var(--s);color:var(--m);margin:2px}.step.on{background:var(--c);color:#fff}
+form.col{display:grid;gap:10px;max-width:420px}
+@media(max-width:860px){nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;border-bottom:1px solid var(--b);padding:8px}nav.open{display:flex}.burger{display:block;background:#fff;color:var(--t);border-color:var(--b)}.genie{grid-template-columns:1fr}.tools input{display:none}.logo{flex:1}}
+#tracking-map{height:340px;width:100%;border-radius:12px;background:var(--s);z-index:1}#address-picker-map{height:360px;width:100%;border-radius:12px;background:var(--s);z-index:1}
+.leaflet-container{font:13px system-ui,sans-serif}
+body.authmode{background:#FFF7EE}body.authmode main{max-width:none;padding:0}
+.au{--o:#F4690B;--o2:#FF8B3D;--ob:#FFF1E3;--ink:#2A211B;position:relative;min-height:100vh;overflow:hidden;color:var(--ink);background:radial-gradient(900px 500px at 15% 0,#FFF6EA,transparent 70%),linear-gradient(135deg,#FFF9F1,#FCE9D5)}
+.au:before{content:"";position:absolute;left:-10%;right:30%;top:-30%;height:60%;border-radius:50%;background:#fff8;filter:blur(2px)}
+.au-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw}.au-logo{display:flex;align-items:center;gap:10px;font-size:34px;font-weight:800;letter-spacing:-1px}.au-logo b{color:var(--o)}.au-logo svg{width:52px;height:52px}
+.au-tag{display:flex;gap:12px;align-items:center;color:#4a3f37}.au-tag svg{width:30px;height:30px}.au-tag i{font-style:normal;opacity:.6}
+.au-grid{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:3vw;padding:0 5vw 120px;align-items:center;min-height:calc(100vh - 110px)}
+.au-hero{position:relative;min-height:620px}.au-mascot{width:min(300px,34vw);position:absolute;left:0;top:10px;animation:fl 5s ease-in-out infinite}.au-copy{margin-left:min(310px,35vw);padding-top:70px}
+.au-copy h1{font-size:clamp(38px,5vw,66px);line-height:1.05;margin:0 0 22px;letter-spacing:-2px;font-weight:800}.au-copy h1 em{font-style:normal;color:var(--o)}.au-copy p{font-size:20px;line-height:1.5;max-width:420px;margin:0;color:#3a312b}
+.au-feats{list-style:none;display:flex;gap:16px;padding:0;margin:96px 0 0 min(110px,6vw);flex-wrap:nowrap;position:relative}.au-feats li{width:104px;flex:none;text-align:center;font-size:15px;line-height:1.25}.au-feats .ic{width:64px;height:64px;border-radius:18px;background:var(--ob);display:grid;place-items:center;margin:0 auto 8px;transition:transform .2s}.au-feats li:hover .ic{transform:translateY(-3px)}.au-feats svg{width:32px;height:32px;stroke:var(--o);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.au-food{position:absolute;left:-5vw;bottom:-232px;width:min(560px,46vw);pointer-events:none}.au-food img,.au-mascot img{width:100%;display:block}
+.au-card{background:#fff;border-radius:28px;padding:34px;box-shadow:0 30px 80px #F4690B22,0 2px 8px #0000000a;max-width:640px;width:100%;justify-self:center;animation:up .5s ease both}
+.au-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#FFF6EC;border-radius:18px;padding:6px;margin-bottom:26px}.au-tabs button{border:0;border-radius:14px;background:transparent;color:#3a312b;font-size:18px;padding:14px;cursor:pointer;transition:all .2s}.au-tabs button[aria-selected=true]{background:var(--o);color:#fff;font-weight:600;box-shadow:0 8px 20px #F4690B44}
+.au-card h2{font-size:32px;margin:6px 0 4px;letter-spacing:-.5px}.au-card .sub{color:#5a4f47;margin:0 0 22px;font-size:17px}
+.fld{display:flex;align-items:center;gap:10px;border:1.5px solid #E6DED6;border-radius:14px;padding:0 14px;height:56px;background:#fff;margin-top:14px;transition:border .15s,box-shadow .15s}.fld:focus-within{border-color:var(--o);box-shadow:0 0 0 4px #F4690B1f}.fld.bad{border-color:#C2412D}.fld svg{width:22px;height:22px;stroke:#5a4f47;fill:none;stroke-width:1.8;flex:none}.fld input,.fld select{flex:1;border:0;outline:0;background:transparent;font-size:17px;height:100%;padding:0;min-width:0}
+.fld .eye{border:0;background:none;padding:4px;cursor:pointer;color:inherit}.fe{color:#C2412D;font-size:14px;min-height:18px;margin:4px 4px 0}
+.ferr{background:#FDECE8;color:#9C2F1D;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px;display:none}.ferr.on{display:block}
+.rm{display:flex;align-items:center;gap:10px;margin:16px 2px 4px;font-size:16px}.rm input{width:20px;height:20px}
+.cta{width:100%;height:58px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--o),var(--o2));color:#fff;font-size:20px;font-weight:600;margin-top:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 26px #F4690B40;transition:transform .15s,box-shadow .15s}.cta:hover{transform:translateY(-2px)}.cta:disabled{opacity:.7;cursor:progress;transform:none}
+.cta.ghost{background:#fff;color:var(--ink);border:1.5px solid #E6DED6;box-shadow:none;height:52px;font-size:17px}.spin{width:20px;height:20px;border:3px solid #fff8;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:none}.cta.load .spin{display:block}
+.alt{text-align:center;margin:22px 0 0;color:#3a312b;font-size:16px}.alt a{color:var(--o);font-weight:600}
+.steps{display:flex;gap:8px;margin:0 0 18px}.steps div{flex:1;height:6px;border-radius:6px;background:#F1E6DA;transition:background .3s}.steps div.on{background:var(--o)}.stepn{color:#5a4f47;font-size:14px;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.chip{position:relative;border:1.5px solid #E6DED6;border-radius:14px;padding:10px 16px;cursor:pointer;background:#fff;transition:all .15s;font-size:16px;user-select:none}.chip input{position:absolute;opacity:0;pointer-events:none}.chip:has(input:checked){background:var(--ob);border-color:var(--o);color:#B84A00;font-weight:600}.chip:has(input:focus-visible){outline:2px solid var(--o);outline-offset:2px}
+.au-card .hint{color:#6b5f56;font-size:14px;margin:6px 2px}.row2{display:flex;gap:10px}.row2>*{flex:1}.step{animation:sl .3s ease both}.loc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.loc small{color:#4C7A3D}
+.au-sky{position:absolute;right:0;bottom:0;width:min(760px,60vw);opacity:.5;pointer-events:none}.au-sky svg{width:100%;display:block}.au-sky path,.au-sky rect,.au-sky circle{stroke:#F4690B;fill:none;stroke-width:1.6}
+@keyframes fl{50%{transform:translateY(-8px)}}@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes sl{from{opacity:0;transform:translateX(14px)}}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:960px){.au-grid{grid-template-columns:1fr;padding-bottom:60px}.au-hero{min-height:0}.au-mascot{position:static;width:150px;margin:0 auto}.au-copy{margin:0;padding-top:8px;text-align:center}.au-copy p{margin:auto;font-size:17px}.au-feats{margin:24px 0 0;justify-content:center;gap:14px;flex-wrap:wrap}.au-feats li{width:calc(50% - 10px)}.au-food{display:none}.au-tag span:nth-child(n+3),.au-tag i{display:none}.au-logo{font-size:26px}.au-logo svg{width:40px;height:40px}.au-card{padding:22px}.au-sky{width:100%}}
+@media(prefers-reduced-motion:reduce){.au *,.au{animation:none!important;transition:none!important}}
+</style>
+<header><button class="burger ghost" id=bg aria-label=Menu>☰</button><a class=logo href="#/">Twiggy <i>Genie</i></a><nav id=nav></nav>
+<div class=tools><input id=hs placeholder="Search food" aria-label=Search><a href="#/notifications" id=nt>Alerts</a><a href="#/cart" id=ct>Cart</a><a class=av id=av href="#/profile">?</a></div></header>
+<main id=v></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'₹'+n;
+let T=localStorage.T||sessionStorage.T,timer,rec,ac,vf=false,listening=false,lastReply='',spoken=0,spokenAny=false;
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:T?{Authorization:'Bearer '+T}:{},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status==401&&T){delete localStorage.T;sessionStorage.removeItem('T');T=null;location.hash='#/login'}if(!r.ok)throw Error(j.error||'Request failed');return j}
+function toast(m,bad){const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3500)}
+let IMG={};const loadImg=()=>fetch('/api/images').then(r=>r.json()).then(j=>IMG=j).catch(()=>{});
+const ph=t=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="100%" height="100%" fill="#FFF0E9"/><text x="50%" y="58%" text-anchor="middle" font-family="sans-serif" font-size="90" fill="#F16A45">${E(([...String(t||'T')][0]).toUpperCase())}</text></svg>`);
+const pic=(k,alt,c='')=>{const f=ph(alt);return `<img class="pic ${c}" loading=lazy decoding=async alt="${E(alt)}" src="${E(IMG[k]||f)}" data-fb="${E(f)}" onerror="this.onerror=null;this.src=this.dataset.fb">`};
+const empty=t=>`<p class="box m">${E(t)}</p>`,dot=d=>`<span class="dot ${E(d.veg_type)}" title="${E(d.veg_type)}"></span>`;
+const card=d=>`<div class=card>${pic(d.image_key,d.name)}<div>${dot(d)}<a href="#/dish/${E(d.id)}"><b>${E(d.name)}</b></a></div><div class=m>${E(d.restaurant||'')}</div><div class=m>${'🌶'.repeat(d.spice_level)} · ${d.allergens.length?'Contains '+E(d.allergens.join(', ')):'No allergens listed'}${d.jain_friendly?' · Jain-friendly':''}</div>${d.why?`<div class=m>${E(d.why)}</div>`:''}<div class=row><b>${money(d.price)}</b><span class=m>${d.estimated_eta_minutes?'~'+d.estimated_eta_minutes+' min · ':''}★${d.rating}</span></div><div class=row><button data-add="${E(d.id)}">Add to cart</button><button class=ghost data-fav="${E(d.id)}">Favourite</button></div></div>`;
+const rcard=r=>`<a class=card href="#/restaurant/${E(r.id)}" style="display:block">${pic(r.image_key,r.name)}<b>${E(r.name)}</b><div class=m>${E(r.cuisine)} · ★${r.rating} · ${'₹'.repeat(r.price_band)}</div><div class=m>${r.is_open?'Open':'Closed: cannot take orders'}</div></a>`;
+const groupCard=`<a class=card href="#/group" style="display:block"><b>Group order</b><div class=m>Share a link so friends add their own items</div></a>`;
+const CITIES=['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'];
+function drawSg(sg){const w=sg.weather,fc=w.forecast;$('#sg').innerHTML=`<h3>Suggested for ${E(sg.meal)} in ${E(sg.city)}</h3><div class=row style="justify-content:flex-start"><select id=sc aria-label=City>${CITIES.map(c=>`<option ${c==sg.city?'selected':''}>${c}`).join('')}</select><button class=ghost id=gl>Use my location</button></div><p class=m>${w.available?`Weather: ${E(w.summary)}, ${w.temp_c}°C${fc?` · next hours: up to ${fc.max_temp_c}°C, ${Math.round(fc.rain_chance*100)}% rain chance`:''} · source ${E(w.source)} · updated ${new Date(w.fetched_at*1000).toLocaleTimeString()}${w.stale?' · OLD DATA: '+E(w.reason):''}`:'Weather-aware picks are off: '+E(w.reason)} Dishes come from restaurants in the chosen city.</p><div class=grid>${sg.dishes.map(card).join('')||empty('No matching dishes are open right now.')}</div>`;
+$('#sc').onchange=async e=>{try{drawSg(await api('GET','/api/suggestions?city='+encodeURIComponent(e.target.value)))}catch(x){toast(x.message,1)}};
+$('#gl').onclick=()=>{if(!navigator.geolocation)return toast('Location is not supported in this browser. Pick a city instead.',1);navigator.geolocation.getCurrentPosition(async p=>{try{drawSg(await api('GET',`/api/suggestions?lat=${p.coords.latitude}&lon=${p.coords.longitude}`))}catch(x){toast(x.message,1)}},e=>toast(e.code==1?'Location permission denied. Pick a city instead.':'Could not get your location. Pick a city instead.',1),{timeout:8000})}}
+const NAV=[['','Dashboard'],['genie','Genie AI'],['explore','Explore Food'],['restaurants','Restaurants'],['favourites','Favourites'],['orders','Order History'],['bills','Bills'],['support','Support'],['settings','Settings']];
+function chrome(){const r=location.hash.slice(2).split(/[?/]/)[0];nav.innerHTML=NAV.map(([k,n])=>`<a href="#/${k}" class="${k==r?'on':''}">${n}</a>`).join('');nav.classList.remove('open')}
+async function badge(){if(!T)return;try{const [c,o]=await Promise.all([api('GET','/api/cart'),api('GET','/api/orders')]);ct.textContent='Cart ('+c.items.reduce((a,i)=>a+i.qty,0)+')';const n=o.filter(x=>!['DELIVERED','CANCELLED'].includes(x.status)).length;nt.textContent=n?'Alerts ('+n+')':'Alerts'}catch{}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-add],[data-fav],[data-q]');if(!b)return;try{if(b.dataset.add){await api('POST','/api/cart',{dish_id:b.dataset.add});toast('Added to cart')}else if(b.dataset.fav){await api('PUT','/api/favourites/'+b.dataset.fav);toast('Saved to favourites')}badge()}catch(x){toast(x.message,1)}});
+bg.onclick=()=>nav.classList.toggle('open');hs.onkeydown=e=>{if(e.key=='Enter')location.hash='#/explore?q='+encodeURIComponent(hs.value)};
+let y=0;addEventListener('scroll',()=>{const n=scrollY;if(Math.abs(n-y)>8){$('header').classList.toggle('off',n>y&&n>80&&!nav.classList.contains('open'));y=n}if(n<80)$('header').classList.remove('off')},{passive:true});
+const P={};
+const SV=(p,x='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${x}>${p}</svg>`,IC={mail:SV('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>'),lock:SV('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.2"/>'),user:SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>'),pin:SV('<path d="M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'),eye:SV('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),eyeoff:SV('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>'),shield:SV('<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),bolt:SV('<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>'),bell:SV('<path d="M6 16v-5a6 6 0 1112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>'),tag:SV('<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z" fill="#F4690B" stroke="none"/><path d="M9 12l2 2 4-4" stroke="#fff"/>','style="fill:none;stroke-width:2"')};
+const CHEF='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 30c-7-1-10-9-5-14 3-3 7-3 10-1 2-5 9-7 14-3 3-4 11-3 13 3 6 1 8 8 4 12-2 2-5 3-8 3v6H18z" fill="none" stroke="#F4690B" stroke-width="4" stroke-linejoin="round"/><rect x="18" y="38" width="28" height="14" rx="4" fill="#F4690B"/><rect x="24" y="44" width="16" height="3" rx="1.5" fill="#fff"/></svg>';
+const MASCOT='<svg viewBox="0 0 300 380" role="img" aria-label="Friendly chef robot"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9E9EC"/><stop offset="1" stop-color="#8E8E96"/></linearGradient></defs><path d="M78 78c-34-8-28-46 2-52 14-26 46-22 58-6 22-18 54-2 54 20 28 4 36 36 8 46v14H78z" fill="#fff" stroke="#EADFD3" stroke-width="3"/><rect x="66" y="92" width="168" height="124" rx="58" fill="#fff" stroke="#EADFD3" stroke-width="3"/><rect x="86" y="110" width="128" height="86" rx="42" fill="#1B1B20"/><path d="M116 152q12-22 26 0M158 152q12-22 26 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M138 170q12 12 24 0" stroke="#FFB07A" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="58" cy="156" r="15" fill="#F4690B"/><circle cx="242" cy="156" r="15" fill="#F4690B"/><path d="M96 222h108q26 0 26 26v110H70V248q0-26 26-26z" fill="#fff" stroke="#EADFD3" stroke-width="3"/><path d="M112 244h76v114h-76z" fill="#F4690B"/><circle cx="150" cy="290" r="18" fill="#fff"/><path d="M142 298v-8a6 6 0 013-11 6 6 0 0112 0 6 6 0 013 11v8z" fill="#F4690B"/><circle cx="254" cy="286" r="22" fill="#fff" stroke="#EADFD3" stroke-width="3"/><rect x="246" y="250" width="16" height="30" rx="8" fill="#fff" stroke="#EADFD3" stroke-width="3"/><path d="M10 330a62 52 0 01124 0z" fill="url(#cg)"/><circle cx="72" cy="270" r="8" fill="#B9B9C0"/><rect x="4" y="330" width="136" height="9" rx="4.5" fill="#8E8E96"/></svg>';
+const FOOD='<svg viewBox="0 0 560 240" role="img" aria-label="Biryani, curry and idli"><path d="M10 120h290q-10 100-145 100T10 120z" fill="#5A3A2A"/><ellipse cx="155" cy="120" rx="145" ry="26" fill="#7A5236"/><path d="M30 118q125-90 250 0z" fill="#F3B34C"/>'+Array.from({length:40},(_,i)=>`<circle cx="${50+(i*53)%220}" cy="${90+(i*29)%26}" r="${3+i%3}" fill="${i%4?'#E58A2B':'#fff6d8'}"/>`).join('')+'<path d="M90 80q10-24 28-8M190 76q14-20 30-4" stroke="#3E7A34" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M290 140h170q-8 76-85 76t-85-76z" fill="#6E452E"/><ellipse cx="375" cy="140" rx="85" ry="20" fill="#C9622A"/><path d="M330 138q45-22 90 0" stroke="#FDE3C3" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="440" cy="205" rx="110" ry="22" fill="#F4F0EA"/><ellipse cx="400" cy="190" rx="44" ry="26" fill="#fff"/><ellipse cx="480" cy="192" rx="40" ry="24" fill="#fff"/></svg>';
+const SKY='<svg viewBox="0 0 760 150" aria-hidden="true"><path d="M10 150V96h40v54M10 96q20-30 40 0M60 150V70q25-45 50 0v80M110 150V90h60v60M110 90q30-40 60 0M180 150V60h8v90M184 50v10M200 150V100q20-34 40 0v50M250 150V82h54v68M250 82q27-36 54 0M320 150V40h10v110M325 28v12M345 150V86q26-40 52 0v64M410 150V100h50v50M410 100q25-34 50 0M475 150V60q30-50 60 0v90M545 150V92h40v58M545 92q20-30 40 0M600 150V30h10v120M605 18v12M625 150V84h60v66M625 84q30-40 60 0M700 150V100h50v50"/></svg>';
+const LOGO=`<div class="au-logo">${CHEF}<span>twiggy<b>genie</b></span></div>`;
+const CITY6=['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'],ALG=[['peanut','Peanut'],['tree_nut','Tree nuts'],['shellfish','Shellfish'],['dairy','Dairy'],['gluten','Gluten'],['soy','Soy'],['egg','Egg']],DIETS=[['veg','Vegetarian'],['nonveg','Non-vegetarian'],['jain','Jain'],['eggetarian','Eggetarian']];
+const EMAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;let SU={step:1,name:'',email:'',password:'',confirm:'',diet:'veg',allergens:[],budget:'',city:'Mumbai',label:'Home',lat:'',lng:''};
+function saveToken(t,rem){T=t;if(rem){localStorage.T=t;sessionStorage.removeItem('T')}else{sessionStorage.T=t;localStorage.removeItem('T')}}
+function setBusy(b,on){b.disabled=on;b.classList.toggle('load',on)}
+function fld(ic,name,type,ph,extra=''){return `<label class=fld>${IC[ic]}<input name=${name} type=${type} placeholder="${ph}" aria-label="${ph}" ${extra}>${type=='password'?`<button type=button class=eye aria-label="Show password" data-eye>${IC.eye}</button>`:''}</label><div class=fe data-for=${name}></div>`}
+function bindEyes(root){root.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=b.parentElement.querySelector('input'),s=i.type=='password';i.type=s?'text':'password';b.innerHTML=s?IC.eyeoff:IC.eye;b.setAttribute('aria-label',s?'Hide password':'Show password')})}
+function ferr(root,name,msg){const e=root.querySelector(`[data-for=${name}]`);if(e){e.textContent=msg||'';e.previousElementSibling?.classList.toggle('bad',!!msg)}return !msg}
+function authPage(mode){const su=mode=='signup';document.body.classList.add('authmode');
+v.innerHTML=`<div class=au><div class=au-top>${LOGO}<div class=au-tag>${IC.tag}<span>Safe</span><i>•</i><span>Smart</span><i>•</i><span>Personal</span></div></div><div class=au-grid><section class=au-hero><div class=au-mascot id=am>${MASCOT}</div><div class=au-copy><h1>Your cravings.<br><em>Your rules.</em></h1><p>AI-powered food ordering with smart preferences, safe choices and real-time tracking.</p></div><ul class=au-feats>${[['shield','Diet & Allergen Safe'],['bolt','Fast Ordering'],['pin','Live Tracking'],['bell','Smart Reminders']].map(([i,t])=>`<li><div class=ic>${IC[i]}</div>${t}</li>`).join('')}</ul><div class=au-food id=af>${FOOD}</div></section><section class=au-card><div class=au-tabs role=tablist><button role=tab id=t-login aria-selected=${!su} data-go=login>${IC.user.replace('<svg','<svg style="width:20px;height:20px;vertical-align:-4px;stroke:currentColor;fill:none;stroke-width:2;margin-right:8px"')}Login</button><button role=tab id=t-signup aria-selected=${su} data-go=signup>＋ Create Account</button></div><div id=panel></div></section></div><div class=au-sky>${SKY}</div></div>`;
+v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash='#/'+b.dataset.go});su?signupStep():loginPanel()}
+function loginPanel(){const p=$('#panel');p.innerHTML=`<h2>Welcome Back</h2><p class=sub>Sign in to continue your food journey</p><form id=lf novalidate>${fld('mail','email','email','Enter your email address','autocomplete=email')}${fld('lock','password','password','Enter your password','autocomplete=current-password')}<label class=rm><input type=checkbox name=remember checked> Remember me</label><div class=ferr id=lerr role=alert></div><button class=cta id=lbtn><span>Log In →</span><i class=spin></i></button></form><p class=alt>Don't have an account? <a href="#/signup">Create one now</a></p>`;bindEyes(p);
+$('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target,em=f.email.value.trim(),pw=f.password.value,er=$('#lerr');er.classList.remove('on');
+let ok=ferr(f,'email',!em?'Enter your email address':!EMAILRE.test(em)?'Enter a valid email address':'');ok=ferr(f,'password',pw?'':'Enter your password')&&ok;if(!ok)return;
+const b=$('#lbtn');setBusy(b,true);try{const r=await api('POST','/api/login',{email:em,password:pw});saveToken(r.token,f.remember.checked);location.hash='#/';toast('Welcome back')}catch(x){er.textContent=x.message;er.classList.add('on')}setBusy(b,false)}}
+function signupStep(){const p=$('#panel'),s=SU.step,bar=`<div class=steps>${[1,2,3].map(i=>`<div class="${i<=s?'on':''}"></div>`).join('')}</div><div class=stepn>Step ${s} of 3 · ${['Account','Food preferences','Delivery address'][s-1]}</div>`;
+if(s==1){p.innerHTML=`${bar}<div class=step><h2>Create your account</h2><p class=sub>Start with your login details</p><form id=sf novalidate>${fld('user','name','text','Your name (optional)','autocomplete=name maxlength=60')}${fld('mail','email','email','Enter your email address','autocomplete=email')}${fld('lock','password','password','Password (8+ characters)','autocomplete=new-password')}${fld('lock','confirm','password','Confirm password','autocomplete=new-password')}<button class=cta id=su-next type=submit>Continue →</button></form><p class=alt>Already have an account? <a href="#/login">Log in</a></p></div>`;bindEyes(p);const f=$('#sf');for(const k of['name','email','password','confirm'])f[k].value=SU[k];
+f.onsubmit=e=>{e.preventDefault();const em=f.email.value.trim(),pw=f.password.value;let ok=ferr(f,'email',!em?'Enter your email address':!EMAILRE.test(em)?'Enter a valid email address':'');ok=ferr(f,'password',pw.length<8?'Use at least 8 characters':'')&&ok;ok=ferr(f,'confirm',f.confirm.value!==pw?'Passwords do not match':'')&&ok;if(!ok)return;Object.assign(SU,{name:f.name.value.trim(),email:em,password:pw,confirm:f.confirm.value,step:2});signupStep()}}
+else if(s==2){p.innerHTML=`${bar}<div class=step><h2>Your food rules</h2><p class=sub>We check these on every dish, on the server.</p><b>Diet</b><div class=chips role=radiogroup>${DIETS.map(([k,n])=>`<label class=chip><input type=radio name=diet value=${k} ${SU.diet==k?'checked':''}>${n}</label>`).join('')}</div><div class=hint>Jain is stricter than vegetarian.</div><b>Allergens to avoid</b><div class=chips>${ALG.map(([k,n])=>`<label class=chip><input type=checkbox name=al value=${k} ${SU.allergens.includes(k)?'checked':''}>${n}</label>`).join('')}</div><label class=fld>₹<input name=budget type=number min=1 step=1 placeholder="Default budget in ₹ (optional)" aria-label="Default budget" value="${E(SU.budget)}"></label><div class=fe data-for=budget></div><div class=row2><button class="cta ghost" id=su-back type=button>← Back</button><button class=cta id=su-next type=button>Continue →</button></div></div>`;
+const grab=()=>{SU.diet=p.querySelector('[name=diet]:checked').value;SU.allergens=[...p.querySelectorAll('[name=al]:checked')].map(x=>x.value);SU.budget=p.querySelector('[name=budget]').value.trim()};
+$('#su-back').onclick=()=>{grab();SU.step=1;signupStep()};$('#su-next').onclick=()=>{grab();const b=SU.budget;if(b&&!(Number(b)>0&&Number(b)<1e6))return ferr(p,'budget','Enter a budget above 0');ferr(p,'budget','');SU.step=3;signupStep()}}
+else{p.innerHTML=`${bar}<div class=step><h2>Where should we deliver?</h2><p class=sub>City is required. An address is optional.</p><label class=fld>${IC.pin}<select name=city aria-label=City>${CITY6.map(c=>`<option ${c==SU.city?'selected':''}>${c}</option>`).join('')}</select></label><label class=fld>${IC.pin}<input name=label placeholder="Address label, e.g. Home" aria-label="Address label" maxlength=60 value="${E(SU.label)}"></label><div class=loc><button type=button class="cta ghost" style="width:auto;margin:0;padding:0 18px" id=su-loc>Use my current location</button><small id=lc>${SU.lat&&SU.lng?'Location saved: '+E(SU.lat)+', '+E(SU.lng):''}</small></div><details ${SU.lat?'open':''} style="margin-top:12px"><summary class=hint>Enter coordinates manually</summary><div class=row2><label class=fld><input name=lat type=number step=any placeholder=Latitude aria-label=Latitude value="${E(SU.lat)}"></label><label class=fld><input name=lng type=number step=any placeholder=Longitude aria-label=Longitude value="${E(SU.lng)}"></label></div></details><div class=hint>Without an address, delivery times use the city centre. Coordinates are only used for delivery time estimates.</div><div class=fe data-for=addr></div><div class=ferr id=serr role=alert></div><div class=row2><button class="cta ghost" id=su-back type=button>← Back</button><button class=cta id=su-submit type=button><span>Create account</span><i class=spin></i></button></div></div>`;
+const grab=()=>{SU.city=p.querySelector('[name=city]').value;SU.label=p.querySelector('[name=label]').value.trim();SU.lat=p.querySelector('[name=lat]').value.trim();SU.lng=p.querySelector('[name=lng]').value.trim()};
+$('#su-back').onclick=()=>{grab();SU.step=2;signupStep()};
+$('#su-loc').onclick=()=>{if(!navigator.geolocation)return ferr(p,'addr','Location is not supported in this browser. Enter coordinates or skip.');navigator.geolocation.getCurrentPosition(pos=>{p.querySelector('[name=lat]').value=pos.coords.latitude.toFixed(5);p.querySelector('[name=lng]').value=pos.coords.longitude.toFixed(5);$('#lc').textContent='Location captured';ferr(p,'addr','')},e=>ferr(p,'addr',e.code==1?'Location permission denied. Enter coordinates or skip the address.':'Could not get your location. Enter coordinates or skip.'),{timeout:8000})};
+$('#su-submit').onclick=async()=>{grab();const er=$('#serr');er.classList.remove('on');const la=SU.lat,ln=SU.lng,has=la!==''||ln!=='';
+if(has&&(la===''||ln===''||!(Math.abs(+la)<=90&&Math.abs(+ln)<=180)))return ferr(p,'addr','Enter a valid latitude (−90 to 90) and longitude (−180 to 180), or clear both to skip.');ferr(p,'addr','');
+const b=$('#su-submit');setBusy(b,true);let created=false;try{const r=await api('POST','/api/signup',{email:SU.email,password:SU.password,diet:SU.diet,allergens:SU.allergens,city:SU.city,budget:SU.budget?+SU.budget:null});saveToken(r.token,true);created=true;let note='';
+try{if(SU.name)await api('PUT','/api/profile',{name:SU.name});if(has)await api('POST','/api/addresses',{label:SU.label||'Home',lat:+la,lng:+ln,default:true})}catch(x){note=' Some details could not be saved ('+x.message+'); you can add them in Settings.'}
+SU={step:1,name:'',email:'',password:'',confirm:'',diet:'veg',allergens:[],budget:'',city:'Mumbai',label:'Home',lat:'',lng:''};location.hash='#/';toast('Account created.'+note,!!note)}catch(x){if(!created){er.innerHTML=E(x.message)+(/exists/i.test(x.message)?' <a href="#/login"><u>Log in instead</u></a>':'');er.classList.add('on')}}setBusy(b,false)}}}
+P.login=()=>authPage('login');P.signup=()=>authPage('signup');
+P['']=async()=>{const [pf,sg,rs,od,ad]=await Promise.all([api('GET','/api/profile'),api('GET','/api/suggestions'),api('GET','/api/restaurants'),api('GET','/api/orders'),api('GET','/api/addresses')]);const h=new Date().getHours(),cu=[...new Set(rs.map(r=>r.cuisine))].sort(),top=[...rs].filter(r=>r.is_open).sort((a,b)=>b.rating-a.rating).slice(0,6);
+v.innerHTML=`<h1>Good ${h<12?'morning':h<17?'afternoon':'evening'}, ${E(pf.name||'there')}</h1><p class=m>Delivering in ${E(pf.city)}${ad.length?' · '+E(ad.find(a=>a.lat==pf.lat)?.label||ad[0].label):' · no saved address, so ETAs use the city centre'} · ${E(pf.diet)}${pf.allergens.length?' · avoids '+E(pf.allergens.join(', ')):''}</p>
+<div class=hero><h2 style="margin-top:0">Tell Genie what you're craving.</h2><form id=hf class=row><input id=hq placeholder="Find me a spicy vegetarian meal under ₹300"><button>Ask Genie</button></form></div>
+<h3>Categories</h3><div class=chips>${cu.map(c=>`<a class=chip href="#/explore?cuisine=${encodeURIComponent(c)}">${E(c)}</a>`).join('')||empty('No restaurants for your profile.')}</div>
+<div id=sg></div>
+<div class=grid style="margin-top:14px">${groupCard}<a class=card href="#/memory" style="display:block"><b>Preference memory</b><div class=m>Off until you turn it on</div></a></div><h3>Top rated restaurants</h3><div class=grid>${top.map(rcard).join('')||empty('None open.')}</div>
+<h3>Recent orders</h3>${od.slice(0,3).map(o=>`<a class="box" style="display:block;margin:6px 0" href="#/order/${o.order_id}">${o.order_id} · ${E(o.order.restaurant)} · ${money(o.order.total)} · <b>${o.status}</b></a>`).join('')||empty('No orders yet.')}`;
+drawSg(sg);$('#hf').onsubmit=e=>{e.preventDefault();sessionStorage.q=$('#hq').value;location.hash='#/genie'}};
+async function cartBox(el,link){const c=await api('GET','/api/cart'),pf=await api('GET','/api/profile'),cap=[pf.budget,pf.chat_budget].filter(Boolean).sort((a,b)=>a-b)[0];
+el.innerHTML=c.items.length?`<b>${E(c.restaurant)}</b>${c.items.map(i=>`<div class=row><span>${pic(i.image_key,i.name,'sm')}${dot(i)}${E(i.name)}</span><span><button class=ghost data-set="${E(i.id)}" data-n="${i.qty-1}">−</button> ${i.qty} <button class=ghost data-set="${E(i.id)}" data-n="${i.qty+1}">+</button> ${money(i.price*i.qty)}</span></div>`).join('')}<hr><div class=row><span>Subtotal</span><span>${money(c.subtotal)}</span></div><div class=row><span>Delivery</span><span>${money(c.delivery_fee)}</span></div><div class=row><span>Tax</span><span>${money(c.tax)}</span></div><div class=row><b>Total</b><b>${money(c.total)}</b></div><div class=m>${cap?'Budget '+money(cap)+(c.total>cap?' (exceeded)':''):'No budget set'} · ETA about ${c.estimated_eta_minutes} min (estimate)</div><div class=row><button class=ghost id=clr>Clear</button>${link?'<a href="#/checkout"><button>Checkout</button></a>':''}</div>`:empty('Your cart is empty.');
+el.querySelectorAll('[data-set]').forEach(b=>b.onclick=async()=>{try{await api('POST','/api/cart',{dish_id:b.dataset.set,quantity:+b.dataset.n,set:1});cartBox(el,link);badge()}catch(x){toast(x.message,1)}});const k=el.querySelector('#clr');if(k)k.onclick=async()=>{await api('DELETE','/api/cart');cartBox(el,link);badge()}}
+P.genie=async()=>{v.innerHTML=`<h1>Genie AI</h1><div class=genie><section><div id=log class=log></div><div class=row><select id=lang aria-label="Voice language"><option value=en-IN>English<option value=hi-IN>हिन्दी (Devanagari)<option value=hinglish>Hinglish (Roman letters)</select><button class=ghost id=mic type=button>🎤 Speak</button><label><input type=checkbox id=tts> Read replies aloud</label><button class=ghost id=pz type=button>Pause</button><button class=ghost id=rs type=button>Resume</button><button class=ghost id=rp type=button>Replay</button><button class=ghost id=stop type=button>Stop all</button></div><form id=f class=row><input id=m style="flex:1" placeholder="Spicy vegetarian under ₹300… / ek paneer pizza chahiye"><button>Send</button></form><div id=st class=m aria-live=polite></div></section><aside class=box id=cp></aside></div>`;
+const log=$('#log'),add=(h,c='')=>{log.insertAdjacentHTML('beforeend',`<div class="msg ${c}">${h}</div>`);log.scrollTop=1e9};add('Hi! Tell me what you want in English, Hindi or Hinglish. I always show a preview and wait for your yes before ordering.');if(sessionStorage.q){$('#m').value=sessionStorage.q;delete sessionStorage.q}
+const side=()=>{if($('#cp'))cartBox($('#cp'),1)};side();
+const st=t=>{const e=$('#st');if(e)e.textContent=t};
+const fin=r=>{const pv=r.preview;const actions=pv?(pv.requires_high_value_confirmation?'<div class=row><a href="#/checkout"><u>Continue to secure Checkout approval</u></a><button class=ghost data-yn=no>No</button></div>':'<div class=row><button data-yn=yes>Yes</button><button class=ghost data-yn=no>No</button></div>'):r.needs_confirmation?'<div class=row><button data-yn=yes>Yes</button><button class=ghost data-yn=no>No</button></div>':'';return (r.tools?.length?'<div class=tr>Tools: '+r.tools.map(x=>E(x.tool?x.tool+(x.ok?'':' (failed)'):x)).join(' → ')+'</div>':'')+E(r.reply)+actions+(r.order?`<div class=row><a href="#/order/${E(r.order.order_id)}"><u>Track order ${E(r.order.order_id)}</u></a></div>`:'')};
+async function send(t,vo){add(E(t),'u');st('Processing…');const box=document.createElement('div');box.className='msg';log.append(box);let got=false,lines='',live='';spoken=0;spokenAny=false;
+try{ac=new AbortController();const r=await fetch('/api/chat/stream',{method:'POST',headers:{Authorization:'Bearer '+T},body:JSON.stringify({text:t,voice:!!vo}),signal:ac.signal});if(!r.ok||!r.body)throw Error('nostream');const rd=r.body.getReader(),dc=new TextDecoder();let buf='';
+for(;;){const {value,done}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let k;while((k=buf.indexOf('\n\n'))>=0){const e=JSON.parse(buf.slice(5,k));buf=buf.slice(k+2);
+if(e.type=='token'){live+=e.text;box.innerHTML=lines+'<div>'+E(live)+'</div>';const m=live.slice(spoken).match(/^[\s\S]*?[.!?।](\s|$)/);if(m&&$('#tts').checked){say(m[0]);spoken+=m[0].length;spokenAny=true}}
+else if(e.type=='tool'){if(live){lines+='<div>'+E(live)+'</div>';live='';spoken=0}lines+=`<div class=tr id=tl>… ${E(e.name)} ${E(JSON.stringify(e.input).slice(0,80))}</div>`;box.innerHTML=lines}
+else if(e.type=='tool_result'){lines=lines.replace('… '+E(e.name),(e.ok?'✓ ':'✗ ')+E(e.name)).replace(' id=tl','');box.innerHTML=lines;side();badge()}
+else if(e.type=='text'){lines+='<div>'+E(e.text)+'</div>';box.innerHTML=lines}
+else if(e.type=='done'){got=true;box.innerHTML=fin(e);lastReply=e.reply;say(spokenAny?live.slice(spoken):e.reply)}
+else if(e.type=='error'){got=true;box.textContent=e.error}}}
+if(!got)box.textContent='The connection ended early. Your cart is unchanged unless shown at right.'}
+catch(x){if(x.name=='AbortError')box.textContent='Stopped.';else if(!got){box.remove();try{const r=await api('POST','/api/chat',{text:t,voice:!!vo});add(fin(r));lastReply=r.reply;say(r.reply)}catch(y){add(E(y.message))}}}
+st('');log.scrollTop=1e9;side();badge()}
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#m').value.trim();if(t){$('#m').value='';const vo=vf;vf=false;send(t,vo)}};log.onclick=e=>{const b=e.target.closest('[data-yn]');if(b){b.parentElement.remove();send(b.dataset.yn)}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,syn='speechSynthesis' in window;
+const LANG=()=>{const v=$('#lang').value;return v=='hinglish'?'en-IN':v};
+const ERR={'not-allowed':'Microphone permission was denied. Allow it in the browser settings, or type instead.','service-not-allowed':'Speech recognition is blocked in this browser. Type instead.','no-speech':'I did not hear anything. Try again closer to the microphone.','audio-capture':'No microphone was found.','network':'The speech service could not be reached. Check your internet connection or type instead.','language-not-supported':'This language is not supported by your browser. Choose another language.'};
+function say(t,force){if(!syn||!t||!t.trim()||(!force&&!$('#tts')?.checked))return;const u=new SpeechSynthesisUtterance(t);u.lang=LANG();u.onend=()=>{if(!speechSynthesis.speaking)st('')};st('Speaking…');speechSynthesis.speak(u)}
+$('#mic').onclick=()=>{if(!SR)return st('Voice input is not supported in this browser (try Chrome or Edge). Please type instead.');if(listening&&rec){rec.stop();return}
+rec=new SR();rec.lang=LANG();rec.interimResults=true;rec.continuous=false;listening=true;$('#mic').textContent='⏹ Stop listening';st('Listening…');
+rec.onresult=e=>{vf=true;$('#m').value=[...e.results].map(r=>r[0].transcript).join(' ')};
+rec.onerror=e=>{if(e.error!='aborted')st(ERR[e.error]||'Voice error ('+e.error+'). Try again or type.')};
+rec.onend=()=>{listening=false;$('#mic').textContent='🎤 Speak';if($('#st').textContent=='Listening…')st('Edit the text if needed, then press Send. Nothing is sent automatically, and a voice command can never confirm an order.')};
+try{rec.start()}catch{listening=false;st('Could not start the microphone.')}};
+$('#pz').onclick=()=>syn&&speechSynthesis.pause();$('#rs').onclick=()=>syn&&speechSynthesis.resume();
+$('#rp').onclick=()=>{if(!syn||!lastReply)return st('Nothing to replay yet.');speechSynthesis.cancel();say(lastReply,true)};
+$('#stop').onclick=()=>{if(ac)ac.abort();if(syn)speechSynthesis.cancel();if(rec&&listening)rec.stop();st('')}};
+P.explore=async(_,q)=>{const rs=await api('GET','/api/restaurants'),cu=[...new Set(rs.map(r=>r.cuisine))].sort();v.innerHTML=`<h1>Explore Food</h1><form id=f class=row style="justify-content:flex-start"><input name=q placeholder="Dish name" value="${E(q.get('q')||'')}"><select name=cuisine><option value="">All cuisines${cu.map(c=>`<option ${c==q.get('cuisine')?'selected':''}>${E(c)}`).join('')}</select><input name=max_price type=number min=1 placeholder="Max ₹" value="${E(q.get('max_price')||'')}"><input name=max_eta type=number min=1 placeholder="Max minutes" value="${E(q.get('max_eta')||'')}"><button>Search</button></form><p class=m>Results follow your diet, allergens and budget.</p><div id=r class=grid>Loading…</div>`;
+const run=async()=>{const p=new URLSearchParams([...new FormData($('#f'))].filter(x=>x[1]));try{const d=await api('GET','/api/dishes?'+p);$('#r').innerHTML=d.map(card).join('')||empty('No dishes match. Try fewer filters.')}catch(x){$('#r').innerHTML=`<p class=err>${E(x.message)}</p>`}};$('#f').onsubmit=e=>{e.preventDefault();run()};run()};
+P.dish=async id=>{const d=await api('GET','/api/dishes/'+id);v.innerHTML=`<h1>${dot(d)}${E(d.name)}</h1><p><a href="#/restaurant/${E(d.restaurant.id)}"><u>${E(d.restaurant.name)}</u></a> · ${E(d.restaurant.cuisine)} · ${d.restaurant.is_open?'Open':'Closed'}</p>${d.blocked?`<p class=err>Not available for you: blocked by your ${E(d.blocked)} settings.</p>`:''}<div class=box><div style="max-width:420px">${pic(d.image_key,d.name)}</div><div>Price ${money(d.price)} · Rating ★${d.rating} · Spice ${d.spice_level}/5 · Prep ${d.prep_minutes} min</div><div class=m>Type: ${E(d.veg_type)} · ${d.jain_friendly?'Jain-friendly':'Not marked Jain-friendly'}</div><div class=m>Allergens: ${d.allergens.length?E(d.allergens.join(', ')):'none listed'}</div><div class=row><button data-add="${E(d.id)}" ${d.blocked||!d.restaurant.is_open?'disabled':''}>Add to cart</button><button class=ghost data-fav="${E(d.id)}">Favourite</button></div></div>`};
+P.restaurants=async(_,q)=>{const rs=await api('GET','/api/restaurants');v.innerHTML=`<h1>Restaurants</h1><p class=m>Restaurants in your city with at least one dish that suits you.</p><div class=grid>${rs.map(rcard).join('')||empty('No restaurants found.')}</div>`};
+P.restaurant=async id=>{const r=await api('GET','/api/restaurants/'+id);v.innerHTML=`<div style="max-width:420px">${pic(r.restaurant.image_key,r.restaurant.name)}</div><h1>${E(r.restaurant.name)}</h1><p class=m>${E(r.restaurant.cuisine)} · ★${r.restaurant.rating} · ${r.restaurant.is_open?'Open':'Closed: cannot take orders'}</p><div class=grid>${r.dishes.map(d=>card(Object.assign({},d,{restaurant:r.restaurant.name}))).join('')||empty('No dishes here suit your profile.')}</div>`};
+P.favourites=async()=>{const ids=await api('GET','/api/favourites'),ds=await Promise.all(ids.map(i=>api('GET','/api/dishes/'+i)));v.innerHTML=`<h1>Favourites</h1><div class=grid>${ds.map(d=>card(Object.assign({},d,{restaurant:d.restaurant.name}))).join('')||empty('No favourites yet. Use Favourite on any dish.')}</div>`};
+P.cart=async()=>{v.innerHTML='<h1>Cart</h1><div class=box id=cb></div>';await cartBox($('#cb'),1)};
+P.checkout=async()=>{v.innerHTML='<h1>Checkout</h1><div id=co>Preparing preview…</div>';try{const c=await api('POST','/api/checkout/preview'),hi=c.total>2000;$('#co').innerHTML=`<div class=box>${c.items.map(i=>`<div class=row><span>${E(i.name)} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}<hr><div class=row><span>Subtotal</span><span>${money(c.subtotal)}</span></div><div class=row><span>Delivery</span><span>${money(c.delivery_fee)}</span></div><div class=row><span>Tax</span><span>${money(c.tax)}</span></div><div class=row><b>Total</b><b>${money(c.total)}</b></div><p class=m>${E(c.restaurant)} · ETA about ${c.estimated_eta_minutes} min (estimate). This preview expires in ${c.expires_in_seconds/60} minutes. No online payment is processed.</p>${hi?'<p class=err>Orders above ₹2,000 need your account password.</p><div class=row style="justify-content:flex-start"><input id=pw type=password placeholder=Password><button class=ghost id=ap>Approve</button></div>':''}<div class=row><a href="#/cart">Back to cart</a><button id=pl ${hi?'disabled':''}>Place order</button></div></div>`;
+if(hi)$('#ap').onclick=async()=>{try{await api('POST','/api/approve',{confirmation_id:c.confirmation_id,password:$('#pw').value});$('#pl').disabled=false;toast('Approved')}catch(x){toast(x.message,1)}};
+$('#pl').onclick=async()=>{try{const o=await api('POST','/api/orders',{confirmation_id:c.confirmation_id});toast('Order placed');location.hash='#/order/'+o.order_id}catch(x){toast(x.message,1)}}}catch(x){$('#co').innerHTML=`<p class=err>${E(x.message)}</p><a href="#/cart">Back to cart</a>`}};
+P.orders=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Order History</h1>${o.map(x=>`<a class=box style="display:block;margin:8px 0" href="#/order/${x.order_id}">${x.order_id} · ${E(x.order.restaurant)} · ${money(x.order.total)} · <b>${x.status}</b></a>`).join('')||empty('You have not placed any orders yet.')}`};
+const STEPS=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
+P.order=async id=>{
+let map=null,markers={};
+const tag=String.fromCharCode(60);
+v.innerHTML=`${tag}h1 id=order-heading>${tag}/h1>
+${tag}p id=order-steps>${tag}/p>
+${tag}p id=order-message class=m>${tag}/p>
+${tag}div class=box>${tag}b>Delivery tracking${tag}/b>
+${tag}p class=m>Simulated rider — not live GPS. The rider marker is illustrative, not a real-time location.${tag}/p>
+${tag}div id=tracking-map>${tag}/div>
+${tag}p id=map-note class=m>${tag}/p>${tag}/div>
+${tag}div class=box id=order-details>${tag}/div>
+${tag}div id=order-cancel-wrap>${tag}/div>`;
+const draw=async()=>{
+const [o,m]=await Promise.all([
+api('GET','/api/orders/'+id),
+api('GET','/api/orders/'+id+'/map')
+]);
+const i=STEPS.indexOf(o.status);
+$('#order-heading').textContent='Order '+o.order_id;
+$('#order-steps').innerHTML=o.status=='CANCELLED'
+?'<span class=step>CANCELLED</span>'
+:STEPS.map((s,k)=>'<span class="step '+(k<=i?'on':'')+'">'+s.replace(/_/g,' ')+'</span>').join('');
+$('#order-message').textContent='Status is simulated by the server and refreshes every 5 seconds. ETA at order time: about '+o.order.estimated_eta_minutes+' min (estimate).';
+$('#order-details').innerHTML='<b>'+E(o.order.restaurant)+'</b>'+o.order.items.map(x=>'<div class=row><span>'+E(x.name)+' × '+x.qty+'</span><span>'+money(x.price*x.qty)+'</span></div>').join('')+'<hr><div class=row><b>Total</b><b>'+money(o.order.total)+'</b></div>';
+$('#order-cancel-wrap').innerHTML=['PLACED','ACCEPTED'].includes(o.status)?'<p><button class=ghost id=cn>Cancel order</button></p>':'';
+
+const mapEl=$('#tracking-map'),note=$('#map-note');
+if(!m.available||!m.restaurant||!m.customer){
+mapEl.style.display='none';
+note.textContent=m.reason||'Map unavailable: location coordinates are missing.';
+if(map){map.remove();map=null;markers={}}
+}else if(!window.L){
+mapEl.style.display='none';
+note.textContent='Map library could not load. Order status remains available.';
+}else{
+mapEl.style.display='block';
+note.textContent=m.rider?'Simulated rider position shown.':'Restaurant and delivery address shown. Rider marker appears when out for delivery.';
+const point=x=>[Number(x.lat),Number(x.lng)];
+if(!map){
+map=L.map(mapEl,{scrollWheelZoom:false}).setView(point(m.restaurant),12);
+L.tileLayer('https:'+'//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,
+attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+markers.restaurant=L.circleMarker(point(m.restaurant),{radius:9,color:'#4C8C4A',fillColor:'#4C8C4A',fillOpacity:1}).addTo(map).bindPopup('Restaurant');
+markers.customer=L.circleMarker(point(m.customer),{radius:9,color:'#F16A45',fillColor:'#F16A45',fillOpacity:1}).addTo(map).bindPopup('Delivery address');
+map.fitBounds([point(m.restaurant),point(m.customer)],{padding:[28,28],maxZoom:13});
+}else{
+markers.restaurant.setLatLng(point(m.restaurant));
+markers.customer.setLatLng(point(m.customer));
+}
+if(m.rider){
+if(!markers.rider)markers.rider=L.circleMarker(point(m.rider),{radius:8,color:'#C98A1B',fillColor:'#C98A1B',fillOpacity:1}).addTo(map).bindPopup('Simulated rider — not live GPS');
+else markers.rider.setLatLng(point(m.rider));
+}else if(markers.rider){map.removeLayer(markers.rider);delete markers.rider}
+map.invalidateSize();
+}
+const c=$('#cn');
+if(c)c.onclick=async()=>{
+try{await api('POST','/api/orders/'+id+'/cancel');toast('Order cancelled');await draw()}
+catch(x){toast(x.message,1)}
+};
+if(['DELIVERED','CANCELLED'].includes(o.status))clearInterval(timer);
+};
+await draw();
+timer=setInterval(()=>draw().catch(x=>console.error('Order refresh failed:',x)),5000);
+};P.bills=async()=>{const o=await api('GET','/api/orders');v.innerHTML=`<h1>Bills and Payments</h1><p class=m>These are the totals calculated at checkout. Online payment is not implemented.</p>${o.length?`<table><tr><th>Order<th>Restaurant<th>Subtotal<th>Delivery<th>Tax<th>Total<th>Status</tr>${o.map(x=>`<tr><td><a href="#/order/${x.order_id}">${x.order_id}</a><td>${E(x.order.restaurant)}<td>${money(x.order.subtotal)}<td>${money(x.order.delivery_fee)}<td>${money(x.order.tax)}<td>${money(x.order.total)}<td>${x.status}</tr>`).join('')}</table>`:empty('No bills yet.')}`};
+P.notifications=async()=>{const [o,ns]=await Promise.all([api('GET','/api/orders'),api('GET','/api/notifications/settings')]),S=ns.settings;v.innerHTML=`<h1>Notifications</h1><p class=m>Order status updates in the app, plus optional SMS, WhatsApp or call alerts to a number you choose.</p><div class=box><b>Message alerts</b><p class=m>${ns.twilio_configured?'Messaging is configured on this server.':'Messaging is not configured on this server, so nothing will be sent.'} ${E(ns.note)}</p><form id=nf class=col><input name=phone placeholder="+919876543210" value="${E(S.phone)}"><label><input type=checkbox name=sms ${S.sms?'checked':''}> SMS</label><label><input type=checkbox name=whatsapp ${S.whatsapp?'checked':''}> WhatsApp</label><label><input type=checkbox name=voice ${S.voice?'checked':''}> Calls for out-for-delivery and delivered</label><label><input type=checkbox name=consent ${S.consent_at?'checked':''}> I agree to receive these messages</label><div class=row style="justify-content:flex-start"><button>Save</button><button type=button class=ghost id=nt2>Send test SMS</button><button type=button class=ghost id=no>Opt out of all</button></div></form></div><h3>Order updates</h3>${o.map(x=>`<div class=box style="margin:8px 0">Order ${x.order_id} from ${E(x.order.restaurant)} is <b>${x.status.replace(/_/g,' ')}</b>.</div>`).join('')||empty('No notifications.')}`;
+$('#nf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('PUT','/api/notifications/settings',{phone:f.get('phone'),sms:f.has('sms'),whatsapp:f.has('whatsapp'),voice:f.has('voice'),consent:f.has('consent')});toast('Saved')}catch(x){toast(x.message,1)}};
+$('#nt2').onclick=async()=>{try{const r=await api('POST','/api/notifications/test',{channel:'sms'});toast(r.sent?'Accepted by Twilio; delivery not confirmed':'Not sent: '+(r.reason||r.error),!r.sent)}catch(x){toast(x.message,1)}};
+$('#no').onclick=async()=>{await api('DELETE','/api/notifications/settings');toast('Opted out');P.notifications()}};
+P.support=async()=>{const t=await api('GET','/api/support');v.innerHTML=`<h1>Support</h1><form id=f class=col><textarea name=message rows=4 maxlength=1000 required placeholder="How can we help?"></textarea><button>Send message</button></form><p class=m>Messages are saved to your account. There is no automated reply or live agent yet.</p><h3>Your messages</h3>${t.map(x=>`<div class=box style="margin:6px 0">${E(x.message)}</div>`).join('')||empty('No messages sent.')}`;$('#f').onsubmit=async e=>{e.preventDefault();try{await api('POST','/api/support',Object.fromEntries(new FormData(e.target)));toast('Message saved');P.support()}catch(x){toast(x.message,1)}}};
+const AL=['peanut','tree_nut','shellfish','dairy','gluten','soy','egg'];
+async function save(b){try{await api('PUT','/api/profile',b);toast('Saved');badge();setAv()}catch(x){toast(x.message,1)}}
+P.profile=async()=>{const p=await api('GET','/api/profile');v.innerHTML=`<h1>Profile</h1><form id=f class=col><input name=name placeholder=Name value="${E(p.name||'')}"><select name=city>${['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'].map(c=>`<option ${c==p.city?'selected':''}>${c}`).join('')}</select><button>Save</button></form><p><a href="#/addresses"><u>Addresses</u></a> · <a href="#/diet"><u>Diet and allergens</u></a></p>`;$('#f').onsubmit=e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.target)))}};
+P.diet=async()=>{const p=await api('GET','/api/profile');v.innerHTML=`<h1>Dietary Preferences and Allergens</h1><form id=f class=col><select name=diet>${[['veg','Vegetarian'],['nonveg','Non-vegetarian'],['jain','Jain'],['eggetarian','Eggetarian']].map(([k,n])=>`<option value=${k} ${k==p.diet?'selected':''}>${n}`).join('')}</select><div>${AL.map(a=>`<label style="display:block"><input type=checkbox name=al value=${a} ${p.allergens.includes(a)?'checked':''}> ${a.replace('_',' ')}</label>`).join('')}</div><input name=budget type=number min=1 placeholder="Default budget in ₹ (blank for none)" value="${p.budget||''}"><button>Save</button></form><p class=m>${p.chat_budget?'A budget of '+money(p.chat_budget)+' from chat is active; saving here replaces it.':''} Jain is stricter than vegetarian. Allergens are checked on the server for every dish.</p>`;$('#f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);save({diet:f.get('diet'),allergens:f.getAll('al'),budget:f.get('budget')?+f.get('budget'):null})}};
+P.addresses=async()=>{
+const [a,profile]=await Promise.all([
+api('GET','/api/addresses'),
+api('GET','/api/profile')
+]);
+const cities={
+Delhi:[28.6139,77.2090],
+Mumbai:[19.0760,72.8777],
+Bengaluru:[12.9716,77.5946],
+Hyderabad:[17.3850,78.4867],
+Chennai:[13.0827,80.2707],
+Pune:[18.5204,73.8567]
+};
+const center=cities[profile.city]||[20.5937,78.9629];
+
+v.innerHTML=`<h1>Delivery Addresses</h1>
+${a.map(x=>`<div class=box style="margin:6px 0">
+<div class=row>
+<span><b>${E(x.label)}${profile.lat!=null&&profile.lng!=null&&Math.abs(Number(profile.lat)-Number(x.lat))<1e-7&&Math.abs(Number(profile.lng)-Number(x.lng))<1e-7?' · Default':''}</b> <span class=m>${Number(x.lat).toFixed(6)}, ${Number(x.lng).toFixed(6)}</span></span>
+<button class=ghost data-del="${x.id}">Delete</button>
+</div></div>`).join('')||empty('No saved addresses.')}
+<h3>Add delivery address</h3>
+<p class=m>Move the map and click your delivery location. You can also drag the marker to adjust it.</p>
+<div id=address-picker-map></div>
+<p id=address-map-note class=m></p>
+<form id=f class=col>
+<input name=label required maxlength=60 placeholder="Address label, e.g. Home">
+<input name=lat type=number step=any required placeholder="Latitude" readonly>
+<input name=lng type=number step=any required placeholder="Longitude" readonly>
+<label><input type=checkbox name=default value=1 ${a.length?'':'checked'}> Use as default delivery address</label>
+<button>Add address</button>
+</form>
+<p class=m>Coordinates are saved only after you submit this form.</p>`;
+
+const form=$('#f'),lat=form.elements.lat,lng=form.elements.lng;
+const note=$('#address-map-note');
+let map=null,pin=null;
+
+const setCoords=(point)=>{
+lat.value=point.lat.toFixed(6);
+lng.value=point.lng.toFixed(6);
+note.textContent='Selected location: '+lat.value+', '+lng.value;
+};
+
+if(window.L){
+map=L.map('address-picker-map',{scrollWheelZoom:false}).setView(center,12);
+L.tileLayer('https:'+'//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,
+attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const place=(point)=>{
+if(!pin){
+pin=L.marker(point,{draggable:true}).addTo(map);
+pin.on('dragend',()=>setCoords(pin.getLatLng()));
+}else pin.setLatLng(point);
+setCoords({lat:point.lat,lng:point.lng});
+};
+
+map.on('click',e=>place(e.latlng));
+note.textContent='Click anywhere on the map to place your delivery pin.';
+requestAnimationFrame(()=>map.invalidateSize());
+}else{
+$('#address-picker-map').style.display='none';
+lat.readOnly=false;
+lng.readOnly=false;
+note.textContent='Map could not load. Enter latitude and longitude manually.';
+}
+
+form.onsubmit=async e=>{
+e.preventDefault();
+try{
+const body={
+label:form.elements.label.value,
+lat:Number(lat.value),
+lng:Number(lng.value),
+default:form.elements.default.checked
+};
+if(!Number.isFinite(body.lat)||!Number.isFinite(body.lng)){
+toast('Select a location on the map first.',1);
+return;
+}
+await api('POST','/api/addresses',body);
+toast('Address saved');
+P.addresses();
+}catch(x){toast(x.message,1)}
+};
+
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+try{
+await api('DELETE','/api/addresses/'+b.dataset.del);
+toast('Address deleted');
+P.addresses();
+}catch(x){toast(x.message,1)}
+});
+};
+P.settings=async()=>{v.innerHTML=`<h1>Settings</h1><div class=grid><a class=card href="#/profile"><b>Profile</b><div class=m>Name and city</div></a><a class=card href="#/diet"><b>Diet and allergens</b><div class=m>Preferences and budget</div></a><a class=card href="#/addresses"><b>Addresses</b></a><a class=card href="#/memory"><b>Preference memory</b></a><a class=card href="#/group"><b>Group order</b></a></div><p class=m>Sessions last 7 days.</p><button id=lo>Log out</button>`;$('#lo').onclick=async()=>{try{await api('POST','/api/logout')}catch{}delete localStorage.T;sessionStorage.removeItem('T');T=null;location.hash='#/login'}};
+P.memory=async()=>{const [m,rs]=await Promise.all([api('GET','/api/memory'),api('GET','/api/restaurants')]),M=m.memory,L=m.learned,cu=[...new Set(rs.map(r=>r.cuisine))].sort();
+v.innerHTML=`<h1>Preference memory</h1><p class=m>${E(m.note)} Nothing is learned or saved unless you press Save.</p><form id=f class=col><label><input type=checkbox name=enabled ${M.enabled?'checked':''}> Use my saved preferences to order suggestions</label><div>${cu.map(c=>`<label style="display:block"><input type=checkbox name=c value="${E(c)}" ${M.cuisines.includes(c)?'checked':''}> ${E(c)}</label>`).join('')}</div><select name=spice><option value="">No spice preference${[1,2,3,4,5].map(n=>`<option value=${n} ${M.spice==n?'selected':''}>Spice ${n}`).join('')}</select><button>Save</button></form>
+<h3>Suggested from your orders</h3>${L.based_on_orders?`<div class=box>Cuisines: ${E(L.cuisines.join(', '))||'none'} · Typical spice: ${L.spice??'n/a'} (from ${L.based_on_orders} orders) <div class=row><button class=ghost id=use>Use these</button></div></div>`:empty('Place an order to see suggestions.')}<p><button class=ghost id=del>Delete all saved preferences</button></p>`;
+$('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('PUT','/api/memory',{enabled:f.has('enabled'),cuisines:f.getAll('c'),spice:f.get('spice')});toast('Saved');P.memory()}catch(x){toast(x.message,1)}};
+const u=$('#use');if(u)u.onclick=async()=>{try{await api('PUT','/api/memory',{enabled:true,cuisines:L.cuisines,spice:L.spice,restaurants:L.restaurants});toast('Saved');P.memory()}catch(x){toast(x.message,1)}};
+$('#del').onclick=async()=>{await api('DELETE','/api/memory');toast('Deleted');P.memory()}};
+P.group=async id=>{if(!id){v.innerHTML=`<h1>Group order</h1><form id=f class=col><input name=budget type=number min=1 placeholder="Shared budget ₹ (optional)"><select name=hours><option value=2>Link valid for 2 hours<option value=6>6 hours<option value=24>24 hours</select><button>Create group</button></form><p class=m>Friends need an account to join. Each person's diet, allergens and budget are checked on every item.</p>`;$('#f').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{const g=await api('POST','/api/groups',{budget:f.budget?+f.budget:null,hours:+f.hours});location.hash='#/group/'+g.id}catch(x){toast(x.message,1)}};return}
+let pv=null;const draw=async()=>{let g;try{g=await api('GET','/api/groups/'+id)}catch(x){if(x.message.startsWith('Join')){v.innerHTML=`<h1>Join group order</h1><p>You have been invited to a group order.</p><button id=jn>Join</button>`;$('#jn').onclick=async()=>{try{await api('POST','/api/groups/'+id+'/join');draw()}catch(y){toast(y.message,1)}};return}throw x}
+const open=g.status=='open',link=location.origin+'/#/group/'+id;
+v.innerHTML=`<h1>Group order</h1><p class=m>Status: <b>${g.status}</b>${g.restaurant?' · '+E(g.restaurant):''}${g.budget?' · budget '+money(g.budget):''} · link expires ${new Date(g.expires_at*1000).toLocaleString()}</p><div class=row style="justify-content:flex-start"><input readonly style="flex:1" value="${E(link)}"><button class=ghost id=cp2>Copy link</button></div>
+${g.members.map(m=>`<div class=box style="margin:8px 0"><div class=row><b>${E(m.name)}${m.is_owner?' (organizer)':''}${m.is_me?' (you)':''}</b><span>${money(m.subtotal)}</span></div>${m.items.map(i=>`<div class=row><span>${dot(i)}${E(i.name)}</span><span>${m.is_me&&open?`<button class=ghost data-gs="${E(i.id)}" data-n="${i.qty-1}">−</button> ${i.qty} <button class=ghost data-gs="${E(i.id)}" data-n="${i.qty+1}">+</button>`:'× '+i.qty}</span></div>`).join('')||'<span class=m>No items yet</span>'}${(g.is_owner&&!m.is_owner||m.is_me&&!m.is_owner)&&open?`<button class=ghost data-rm="${m.idx}">${m.is_me?'Leave group':'Remove'}</button>`:''}</div>`).join('')}
+${g.combined?`<div class=box><div class=row><span>Subtotal</span><span>${money(g.combined.subtotal)}</span></div><div class=row><span>Delivery</span><span>${money(g.combined.delivery_fee)}</span></div><div class=row><span>Tax</span><span>${money(g.combined.tax)}</span></div><div class=row><b>Combined total</b><b>${money(g.combined.total)}</b></div></div>`:''}
+${open?`<h3>Add your items</h3><form id=sf class=row style="justify-content:flex-start"><input name=q placeholder="Dish name"><button>Search</button></form><div id=sr class=grid></div>`:''}
+${g.order?`<p class=box>Order <a href="#/order/${g.order.order_id}"><u>${g.order.order_id}</u></a>: <b>${g.order.status}</b></p>`:''}
+${g.is_owner&&g.status!='placed'?`<div class=row>${open?'<button id=pv>Preview and lock</button>':'<button class=ghost id=ro>Reopen for changes</button>'}</div>`:''}
+${pv?`<div class=box><b>Confirm to place ${money(pv.combined.total)}</b><p class=m>ETA is an estimate. Preview expires in ${pv.expires_in_seconds/60} minutes.</p>${pv.requires_approval?'<div class=row style="justify-content:flex-start"><input id=pw type=password placeholder=Password><button class=ghost id=ap>Approve</button></div>':''}<button id=pl ${pv.requires_approval?'disabled':''}>Place group order</button></div>`:''}`;
+$('#cp2').onclick=()=>navigator.clipboard?.writeText(link).then(()=>toast('Link copied'),()=>toast('Copy failed',1));
+const act=async(f)=>{try{await f();draw()}catch(x){toast(x.message,1)}};
+document.querySelectorAll('[data-gs]').forEach(b=>b.onclick=()=>act(()=>api('POST','/api/groups/'+id+'/items',{dish_id:b.dataset.gs,quantity:+b.dataset.n,set:1})));
+document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>act(()=>api('DELETE','/api/groups/'+id+'/members/'+b.dataset.rm)));
+if($('#sf')){const run=async()=>{const p=new URLSearchParams({q:$('#sf [name=q]').value});if(g.restaurant_id)p.set('restaurant_id',g.restaurant_id);const d=await api('GET','/api/dishes?'+p);$('#sr').innerHTML=d.map(x=>card(x).replace('data-add','data-ga').replace(/<button class=ghost data-fav[^<]*<\/button>/,'')).join('')||empty('No dishes you can order here.');$('#sr').querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>act(()=>api('POST','/api/groups/'+id+'/items',{dish_id:b.dataset.ga,quantity:1})))};$('#sf').onsubmit=e=>{e.preventDefault();run().catch(x=>toast(x.message,1))};run().catch(()=>{})}
+if($('#pv'))$('#pv').onclick=()=>act(async()=>{pv=await api('POST','/api/groups/'+id+'/preview')});
+if($('#ro'))$('#ro').onclick=()=>act(async()=>{pv=null;await api('POST','/api/groups/'+id+'/reopen')});
+if($('#ap'))$('#ap').onclick=async()=>{try{await api('POST','/api/approve',{confirmation_id:pv.confirmation_id,password:$('#pw').value});$('#pl').disabled=false;toast('Approved')}catch(x){toast(x.message,1)}};
+if($('#pl'))$('#pl').onclick=()=>act(async()=>{await api('POST','/api/groups/'+id+'/place',{confirmation_id:pv.confirmation_id});pv=null;toast('Group order placed')})};await draw()};
+async function setAv(){try{const p=await api('GET','/api/profile');av.textContent=(p.name||'U')[0].toUpperCase()}catch{}}
+async function route(){clearInterval(timer);if(ac){ac.abort();ac=null}const [path,qs]=location.hash.slice(2).split('?'),[n,arg]=path.split('/'),q=new URLSearchParams(qs||'');document.body.classList.toggle('authmode',['login','signup'].includes(n));if(T&&['login','signup'].includes(n)){location.hash='#/';return}if(!T&&!['login','signup'].includes(n)){sessionStorage.next=location.hash;location.hash='#/login';return}
+chrome();document.querySelector('header').style.display=T?'':'none';if(T&&n!='login'&&n!='signup'){badge();setAv()}
+if(!P[n]){v.innerHTML=empty('Page not found.');return}v.innerHTML='<p class=m>Loading…</p>';scrollTo(0,0);try{await P[n](arg,q)}catch(x){if(!T)return;v.innerHTML=`<p class=err>${E(x.message)} <button class=ghost id=rt>Retry</button></p>`;$('#rt').onclick=route}}
+addEventListener('hashchange',route);loadImg().then(route);
+</script>
