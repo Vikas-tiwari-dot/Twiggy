@@ -25,9 +25,9 @@ The application is designed around one important rule: an AI assistant may help 
 | MCP server | Implemented |
 | Automated tests | Local test suites available; see Testing |
 | GitHub | Latest changes pushed to `main` |
-| Production deployment | Not yet verified |
+| Production deployment | Live — Vercel frontend + Render backend |
 
-This README distinguishes implemented functionality from external services and production capabilities that still require verification.
+The application is deployed with a Vercel-hosted frontend and a Render-hosted Python backend. Live deployment URLs and known operational limitations are documented below.
 
 ## Contents
 
@@ -593,40 +593,75 @@ The held-out Hinglish cases were used during tuning after their initial run; the
 
 ## Deployment
 
-The repository includes deployment-related configuration, but production deployment must be verified separately.
+Twiggy Genie is deployed using separate frontend and backend services.
 
-### Render
+| Component | Provider | URL |
+|---|---|---|
+| Frontend | Vercel | https://twiggy-seven-liart.vercel.app |
+| Backend | Render | https://twiggy-vor8.onrender.com |
+| Backend health check | Render | https://twiggy-vor8.onrender.com/health |
 
-The project includes `render.yaml`. Before using it in production:
+### Architecture
 
-1. Connect the GitHub repository to Render.
-2. Review the Blueprint configuration.
-3. Configure the required environment variables in the hosting dashboard.
-4. Configure persistent storage for SQLite if required by the chosen service.
-5. Set the public base URL where applicable.
-6. Deploy the service.
-7. Verify `/health`.
-8. Test signup, login, food search, Genie, cart, checkout and COD order placement.
-9. Confirm logs contain no startup or database errors.
+- Vercel serves the browser-based frontend.
+- Render runs the Python Starlette backend and MCP server.
+- `vercel.json` defines rewrites that forward `/api/*`, `/mcp`, `/mcp/*`,
+  `/health` and `/img/*` requests to the Render backend.
+- The frontend can therefore use same-origin application paths while the
+  backend runs as a separate service.
 
-Persistent disks, instance plans and provider capabilities may have costs. Check the hosting provider's current pricing before enabling paid infrastructure.
+### Vercel frontend
 
-### Production verification checklist
+The Vercel project is connected to the GitHub repository and deploys from
+the `main` branch.
 
-- [ ] Public application URL loads.
-- [ ] Health endpoint returns a healthy response.
-- [ ] Signup and login work.
-- [ ] Database persistence survives restart.
-- [ ] Restaurant and dish data load correctly.
-- [ ] Genie works with the configured provider.
-- [ ] Cart and checkout work.
-- [ ] COD order placement works.
-- [ ] Order history and cancellation work.
-- [ ] MCP endpoint and authentication work.
-- [ ] Secrets are configured only in server environment.
-- [ ] Logs and error handling are reviewed.
+- Production URL: https://twiggy-seven-liart.vercel.app
+- Rewrite configuration: `vercel.json`
+- Latest deployment configuration commit: `d105468`
 
-Do not describe the project as deployed or production-verified until these checks have actually been completed.
+### Render backend
+
+The Render web service is connected to the GitHub repository and runs the
+Python backend using the repository's Docker configuration.
+
+- Service URL: https://twiggy-vor8.onrender.com
+- Health endpoint: `/health`
+- Expected health response includes the status and dataset counts.
+
+Configure required secrets in the Render environment dashboard, not in
+source code. Depending on enabled integrations, these may include
+`GROQ_API_KEY`, `WEATHER_API_KEY`, and other provider credentials.
+Set `CORS_ORIGINS` to the frontend origin if direct cross-origin browser
+requests are used.
+
+### Deploying future changes
+
+1. Push the intended changes to the GitHub `main` branch.
+2. Wait for the Vercel production deployment to finish.
+3. Wait for the Render deployment to finish when backend files change.
+4. Check the frontend URL and backend `/health` endpoint.
+5. Test signup, login, recommendations, cart, checkout and order placement
+   after relevant changes.
+
+### Production verification
+
+The deployed frontend and backend have been opened successfully, the backend
+health endpoint has returned the expected dataset counts, and the login flow
+has been confirmed working.
+
+This confirms deployment and basic application connectivity. It does not
+claim that every external integration, persistence guarantee, monitoring
+capability or production-scale behavior has been independently verified.
+
+### Hosting considerations
+
+- Render Free services may spin down after inactivity. The first request
+  after an idle period can take longer while the service starts.
+- The current application uses SQLite. Do not assume its local database
+  file provides durable production storage across service restarts or
+  redeployments. Use persistent storage or migrate to a managed database
+  before relying on durable production data.
+- Review the current Vercel and Render plans and limits before scaling.
 
 ## Known limitations
 
@@ -636,14 +671,16 @@ Do not describe the project as deployed or production-verified until these check
 - External speech APIs depend on browser and device support.
 - Groq usage is subject to free-tier quotas and provider availability.
 - Live weather and Twilio integrations require their own credentials and end-to-end verification.
-- SQLite is used by the current application; a production multi-instance database architecture would need additional work.
+- SQLite is used by the current application. Durable production persistence
+  requires persistent storage or a managed database migration.
+- Render Free services may spin down after inactivity, causing slower first requests.
 - Dataset allergen information may be incomplete and must not be treated as a guarantee of food safety.
 - External map assets and tiles require network connectivity.
-- Production deployment and live service behavior must be checked independently.
+- Deployment is live, but production-scale reliability and monitoring require further validation.
 
 ## Future improvements
 
-- Production deployment and monitoring.
+- Production monitoring and operational observability.
 - Persistent production database with migrations.
 - Verified payment gateway integration.
 - Real delivery partner and GPS integration.
